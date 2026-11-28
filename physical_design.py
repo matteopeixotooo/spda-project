@@ -25,6 +25,7 @@ from blueprint_data import (
     POLIGONO_SUBSOLO_M,
     POLIGONO_TERRENO_M,
     expandir_poligono_externo,
+    gerar_interligacoes_subsolo,
     gerar_malha_no_poligono,
     selecionar_descidas_em_pilares_reais,
 )
@@ -357,26 +358,28 @@ def avaliar_metodos_captacao(
         )
     elif cobertura_norm in {"plana", "laje"} and (tem_volumes_topo or H > ALTURA_LIMITE_LATERAL_M):
         classificacao_veredito = (
-            "Método Misto (Gaiola de Faraday na Laje + Captores Pontuais nos Volumes Elevados)"
+            "Gaiola de Faraday (Método das Malhas) — Método Principal Único"
         )
         motivo_franklin = (
             f"inaplicável por norma (H = {H:.1f} m ≥ R = {raio_esfera:.0f} m)"
             if H >= raio_esfera
-            else f"inviável isoladamente pela altura de mastro requerida (~{h_mastro_est:.1f} m)"
+            else f"descartado para a torre por exigir mastro inviável (~{h_mastro_est:.1f} m)"
         )
         complemento_lateral = (
-            f", combinada à verificação pela Esfera Rolante (R = {raio_esfera:.0f} m) e proteção "
-            f"lateral nos 20% superiores da fachada (+{0.8 * H:.1f} m a +{H:.1f} m)"
+            f" A Esfera Rolante (R = {raio_esfera:.0f} m) atua apenas como critério de "
+            f"verificação geométrica para validar a proteção nos 20% superiores da fachada "
+            f"(+{0.8 * H:.1f} m a +{H:.1f} m)."
             if H > ALTURA_LIMITE_LATERAL_M
-            else f", validada geometricamente pela Esfera Rolante (R = {raio_esfera:.0f} m)"
+            else f" A Esfera Rolante (R = {raio_esfera:.0f} m) atua apenas na verificação "
+            f"geométrica complementar dos desníveis."
         )
         parecer_veredito = (
-            f"Recomenda-se a adoção do Método Misto conforme ABNT NBR 5419-3 (item 5.2.2 e "
-            f"Tabela 2): o método de Franklin isolado é {motivo_franklin}; portanto, adota-se "
-            f"Gaiola de Faraday na laje principal e na cobertura do reservatório ({modulos_l}×{modulos_w} "
-            f"módulos de {dx:.2f}×{dy:.2f} m ≤ {malha_max_l:.0f}×{malha_max_w:.0f} m), associada a "
-            f"captores verticais pontuais (Franklin local) para antenas, exaustores e saliências "
-            f"no topo{complemento_lateral}."
+            f"Adota-se exclusivamente o Método das Malhas (Gaiola de Faraday) conforme ABNT NBR 5419-3 "
+            f"(item 5.2.2 e Tabela 2): o método de Franklin isolado é {motivo_franklin}. "
+            f"Executa-se malha captora na cobertura principal ({modulos_l}×{modulos_w} módulos de "
+            f"{dx:.2f}×{dy:.2f} m ≤ {malha_max_l:.0f}×{malha_max_w:.0f} m) e anel periférico "
+            f"interligado no topo do núcleo elevado/reservatório (usando minicaptor local de 0,60 m "
+            f"apenas se houver antenas/exaustores salientes).{complemento_lateral}"
         )
     else:
         classificacao_veredito = "Gaiola de Faraday (Método das Malhas)"
@@ -390,22 +393,22 @@ def avaliar_metodos_captacao(
 
     metodos_comparados = [
         {
-            "metodo": "Franklin (Ângulo de Proteção α)",
-            "aplicabilidade": aplic_franklin,
-            "status": status_franklin,
-            "justificativa": just_franklin,
+            "metodo": f"Gaiola de Faraday (Malha ≤ {malha_max_l:.0f}×{malha_max_w:.0f} m)",
+            "aplicabilidade": aplic_faraday,
+            "status": "Adotado (Principal)" if status_faraday == "Recomendado" else status_faraday,
+            "justificativa": just_faraday,
         },
         {
             "metodo": f"Esfera Rolante (R = {raio_esfera:.0f} m)",
             "aplicabilidade": aplic_esfera,
-            "status": status_esfera,
+            "status": "Verificação Geométrica" if status_esfera == "Recomendado" else status_esfera,
             "justificativa": just_esfera,
         },
         {
-            "metodo": f"Gaiola de Faraday (Malha ≤ {malha_max_l:.0f}×{malha_max_w:.0f} m)",
-            "aplicabilidade": aplic_faraday,
-            "status": status_faraday,
-            "justificativa": just_faraday,
+            "metodo": "Franklin (Ângulo de Proteção α)",
+            "aplicabilidade": aplic_franklin,
+            "status": "Adotado (Principal)" if status_franklin == "Recomendado" else ("Não utilizado" if status_franklin == "Restrito" else status_franklin),
+            "justificativa": just_franklin,
         },
     ]
 
@@ -652,7 +655,7 @@ class SpdaPhysicalDesign:
             return {
                 "tipo_captacao_codigo": "malha_faraday",
                 "metodo": (
-                    "Método Misto — Gaiola de Faraday no Polígono Real + Núcleo Elevado "
+                    "Gaiola de Faraday (Método das Malhas) no Polígono Real + Núcleo Elevado "
                     "(ABNT NBR 5419-3, Tabela 2)"
                 ),
                 "angulo_protecao_graus": None,

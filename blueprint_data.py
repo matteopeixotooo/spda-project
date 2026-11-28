@@ -109,12 +109,17 @@ ZONAS_COBERTURA: list[dict[str, Any]] = [
     },
 ]
 
-# Limites do Terreno extraídos de prancha_02_Subsolo.dwg (alinhados ao mesmo eixo local)
+# Limites do Terreno reais extraídos de prancha_02_Subsolo.dwg:
+# Na prancha original, a polilinha de recuo frontal/esquerdo vai de (0.05, 22.68) até (29.70, -4.65),
+# enquanto as divisas norte (y=26.65) e leste (x=30.80) coincidem com o alinhamento do subsolo.
 POLIGONO_TERRENO_M: list[tuple[float, float]] = [
-    (-4.06, -5.85),
-    (29.75, -5.85),
-    (29.80, 22.68),
-    (-4.06, 22.68),
+    (-4.15, 22.68),
+    (-4.15, -5.85),
+    (29.70, -5.85),
+    (30.80, -4.65),
+    (30.80, 26.65),
+    (0.05, 26.65),
+    (0.05, 22.68),
 ]
 
 # Contorno externo real do Subsolo / Fundação (prancha_02_Subsolo.dwg)
@@ -290,7 +295,7 @@ def gerar_malha_no_poligono(
     malha_max_l: float,
     malha_max_w: float,
 ) -> dict[str, Any]:
-    """Gera os condutores de malha (Faraday) recortados exatamente no contorno poligonal."""
+    """Gera malha captora (Faraday) seguindo os eixos arquitetônicos da cobertura real."""
     xs = [p[0] for p in vertices]
     ys = [p[1] for p in vertices]
     min_x, max_x = min(xs), max(xs)
@@ -298,33 +303,59 @@ def gerar_malha_no_poligono(
     larg_x = max_x - min_x
     larg_y = max_y - min_y
 
-    mod_x = max(1, math.ceil(larg_x / malha_max_l))
-    mod_y = max(1, math.ceil(larg_y / malha_max_w))
-    dx = larg_x / mod_x
-    dy = larg_y / mod_y
+    # Eixos arquitetônicos reais da cobertura (calha principal y=14.02, transição núcleo y=9.00,
+    # divisas do núcleo/asa x=8.05, x=13.25, x=19.15) complementados se malha_max < vão.
+    eixos_x = [8.05, 13.25, 19.15]
+    eixos_y = [9.00, 14.02]
+
+    def _subdividir(lim_a: float, lim_b: float, fixos: list[float], passo_max: float) -> list[float]:
+        pontos = sorted(set([lim_a] + [v for v in fixos if lim_a < v < lim_b] + [lim_b]))
+        extras: list[float] = []
+        for a, b in zip(pontos, pontos[1:]):
+            n_sub = max(1, math.ceil((b - a) / passo_max))
+            for k in range(1, n_sub):
+                extras.append(round(a + k * (b - a) / n_sub, 3))
+        return sorted(set([v for v in fixos if lim_a < v < lim_b] + extras))
+
+    linhas_x = _subdividir(min_x, max_x, eixos_x, malha_max_l)
+    linhas_y = _subdividir(min_y, max_y, eixos_y, malha_max_w)
 
     segmentos: list[tuple[tuple[float, float], tuple[float, float]]] = []
-    # Condutores de contorno perimetral
+    # Contorno perimetral da cobertura
     for i in range(len(vertices)):
         segmentos.append((vertices[i], vertices[(i + 1) % len(vertices)]))
 
-    # Condutores internos verticais
-    for i in range(1, mod_x):
-        x = min_x + i * dx
-        segmentos.extend(
-            recortar_segmento_no_poligono((x, min_y), (x, max_y), vertices)
-        )
+    # Condutores internos verticais recortados no polígono real (contornando núcleo elevado x=8.05..13.25, y=0..9)
+    for x in linhas_x:
+        for pa, pb in recortar_segmento_no_poligono((x, min_y), (x, max_y), vertices):
+            if 8.05 < x < 13.25 and min(pa[1], pb[1]) < 9.0:
+                if max(pa[1], pb[1]) > 9.0:
+                    segmentos.append(((x, 9.0), (x, max(pa[1], pb[1]))))
+            else:
+                segmentos.append((pa, pb))
 
-    # Condutores internos horizontais
-    for j in range(1, mod_y):
-        y = min_y + j * dy
-        segmentos.extend(
-            recortar_segmento_no_poligono((min_x, y), (max_x, y), vertices)
-        )
+    # Condutores internos horizontais recortados no polígono real
+    for y in linhas_y:
+        for pa, pb in recortar_segmento_no_poligono((min_x, y), (max_x, y), vertices):
+            if y < 9.0 and min(pa[0], pb[0]) < 13.25 and max(pa[0], pb[0]) > 8.05:
+                if max(pa[0], pb[0]) > 13.25:
+                    segmentos.append(((13.25, y), (max(pa[0], pb[0]), y)))
+            else:
+                segmentos.append((pa, pb))
+
+    # Anel periférico independente no topo do Núcleo Elevado (C. Máquinas / Platô / Escada)
+    nucleo = [(8.05, 0.00), (13.25, 0.00), (13.25, 9.00), (8.05, 9.00)]
+    for i in range(len(nucleo)):
+        segmentos.append((nucleo[i], nucleo[(i + 1) % len(nucleo)]))
 
     metragem_total = sum(
         math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in segmentos
     )
+
+    mod_x = len(linhas_x) + 1
+    mod_y = len(linhas_y) + 1
+    dx = larg_x / mod_x
+    dy = larg_y / mod_y
 
     return {
         "segmentos": segmentos,
@@ -420,6 +451,31 @@ def expandir_poligono_externo(
         sy = afastamento_m if dy >= 0 else -afastamento_m
         expandido.append((round(x + sx, 2), round(y + sy, 2)))
     return expandido
+
+
+def gerar_interligacoes_subsolo(
+    pontos_descidas: list[dict[str, Any]],
+    bep_xy: tuple[float, float] = (8.90, 12.75),
+) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Gera as interligações da malha de fundação/subsolo ligando todas as CIs e o BEP ao anel."""
+    segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    # Eixos internos principais de vigas baldrame / cabo 50 mm² no Subsolo
+    segs.append(((0.05, 16.60), (30.40, 16.60)))
+    segs.append(((0.05, 6.80), (30.10, 6.80)))
+    segs.append(((13.03, 0.00), (13.03, 26.65)))
+    segs.append(((24.73, -4.65), (24.73, 26.65)))
+    # Ligação BEP <-> Grupo Gerador <-> malha
+    segs.append(((7.65, 12.75), bep_xy))
+    segs.append((bep_xy, (13.03, 12.75)))
+    # Garante ramal de cada CI até o eixo/anel mais próximo
+    for pt in pontos_descidas:
+        px, py = pt["x"], pt["y"]
+        # Conecta ao segmento horizontal y=16.60 ou y=6.80 ou borda inferior mais próxima
+        alvo_y = 16.60 if abs(py - 16.60) <= abs(py - 6.80) else 6.80
+        if py < 2.0:
+            alvo_y = 0.0
+        segs.append(((px, py), (px, alvo_y)))
+    return segs
 
 
 AREA_COBERTURA_REAL_M2: float = calcular_area_poligono(POLIGONO_COBERTURA_M)

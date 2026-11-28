@@ -609,17 +609,17 @@
           </ul>
         </div>
         <div class="guide-box">
-          <h4>2. Por que Método Misto no Núcleo Elevado (+52,80 m)?</h4>
+          <h4>2. Como proteger o Núcleo Elevado (+52,80 m)?</h4>
           <ul>
             <li>A torre possui um bloco superior de <code class="mono">5,20 × 9,00 m</code> contendo <strong>Casa de Máquinas (9,60 m²), Platô de reservatório, Escada (12,00 m²) e Área Disponível (8,82 m²)</strong>, além da <strong>Área de Escape (49,45 m²)</strong>.</li>
-            <li>Nesses volumes salientes aplica-se <strong>anel captor periférico</strong> + <strong>captores pontuais Franklin locais</strong> (para antenas/exaustores) interligados por no mínimo 2 descidas à malha principal.</li>
+            <li>Usa-se o <strong>mesmo Método das Malhas (anel periférico de Gaiola de Faraday)</strong> contornando a platibanda do núcleo elevado, interligado por no mínimo 2 condutores à malha principal. <em>(Não se usa mastro Franklin; apenas minicaptor de 0,60 m se houver antena ou exaustor saliente.)</em></li>
           </ul>
         </div>
         <div class="guide-box">
-          <h4>3. Onde entra a Esfera Rolante (R)?</h4>
+          <h4>3. Esfera Rolante é outro sistema de para-raios?</h4>
           <ul>
-            <li>Com altura <code class="mono">H = 49,0 m &gt; 20 m</code>, a NBR 5419-3 exige verificação por <strong>Esfera Rolante</strong> (raio R = 20 a 60 m conforme o nível).</li>
-            <li>Isso obriga a proteger <strong>descargas laterais nos 20% superiores da fachada</strong> (entre <code class="mono">+39,20 m</code> e <code class="mono">+49,00 m</code>), equipotencializando rufos, guarda-corpos e esquadrias metálicas dessa faixa.</li>
+            <li><strong>Não!</strong> A Esfera Rolante (R = 20 a 60 m conforme o nível) é apenas o <strong>critério geométrico de verificação</strong> da NBR 5419-3, obrigatório quando <code class="mono">H &gt; 20 m</code>.</li>
+            <li>Ela comprova que a Gaiola de Faraday e os anéis de fachada protegem os <strong>20% superiores das fachadas</strong> (<code class="mono">+39,20 m</code> a <code class="mono">+49,00 m</code>) contra descargas laterais.</li>
           </ul>
         </div>
       </div>
@@ -810,7 +810,7 @@
           pts: [[13.25,0.0],[19.15,0.0],[19.15,9.0],[13.25,9.0]]
         }
       ],
-      poligonoTerreno: [[-4.06, -5.85], [29.75, -5.85], [29.80, 22.68], [-4.06, 22.68]],
+      poligonoTerreno: [[-4.15, 22.68], [-4.15, -5.85], [29.70, -5.85], [30.80, -4.65], [30.80, 26.65], [0.05, 26.65], [0.05, 22.68]],
       poligonoSubsolo: [
         [0.05, 8.80], [2.95, 6.80], [7.96, 6.80], [7.96, 0.00],
         [19.06, 0.00], [19.06, -4.65], [29.70, -4.65], [30.80, 26.65], [0.05, 26.65]
@@ -917,16 +917,49 @@
       return out;
     }
 
+    function subdividirEixos(limA, limB, fixos, passoMax) {
+      const pts = [...new Set([limA, ...fixos.filter(v => v > limA && v < limB), limB])].sort((a,b)=>a-b);
+      const extras = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i+1];
+        const nSub = Math.max(1, Math.ceil((b - a) / passoMax));
+        for (let k = 1; k < nSub; k++) extras.push(Number((a + k*(b-a)/nSub).toFixed(3)));
+      }
+      return [...new Set([...fixos.filter(v => v > limA && v < limB), ...extras])].sort((a,b)=>a-b);
+    }
+
     function gerarMalhaPoli(pts, malhaMax) {
       const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-      const modX = Math.max(1, Math.ceil((maxX-minX)/malhaMax));
-      const modY = Math.max(1, Math.ceil((maxY-minY)/malhaMax));
-      const dx = (maxX-minX)/modX, dy = (maxY-minY)/modY;
+      const linhasX = subdividirEixos(minX, maxX, [8.05, 13.25, 19.15], malhaMax);
+      const linhasY = subdividirEixos(minY, maxY, [9.00, 14.02], malhaMax);
       const segs = [];
       for (let i = 0; i < pts.length; i++) segs.push([pts[i], pts[(i+1)%pts.length]]);
-      for (let i = 1; i < modX; i++) segs.push(...recortarSegsPoli([minX+i*dx, minY], [minX+i*dx, maxY], pts));
-      for (let j = 1; j < modY; j++) segs.push(...recortarSegsPoli([minX, minY+j*dy], [maxX, minY+j*dy], pts));
+
+      for (const x of linhasX) {
+        for (const [pa, pb] of recortarSegsPoli([x, minY], [x, maxY], pts)) {
+          if (x > 8.05 && x < 13.25 && Math.min(pa[1], pb[1]) < 9.0) {
+            if (Math.max(pa[1], pb[1]) > 9.0) segs.push([[x, 9.0], [x, Math.max(pa[1], pb[1])]]);
+          } else {
+            segs.push([pa, pb]);
+          }
+        }
+      }
+      for (const y of linhasY) {
+        for (const [pa, pb] of recortarSegsPoli([minX, y], [maxX, y], pts)) {
+          if (y < 9.0 && Math.min(pa[0], pb[0]) < 13.25 && Math.max(pa[0], pb[0]) > 8.05) {
+            if (Math.max(pa[0], pb[0]) > 13.25) segs.push([[13.25, y], [Math.max(pa[0], pb[0]), y]]);
+          } else {
+            segs.push([pa, pb]);
+          }
+        }
+      }
+      // Anel independente do Núcleo Elevado (+52,8 m)
+      const nucleo = [[8.05,0],[13.25,0],[13.25,9],[8.05,9]];
+      for (let i=0;i<4;i++) segs.push([nucleo[i], nucleo[(i+1)%4]]);
+
+      const modX = linhasX.length + 1, modY = linhasY.length + 1;
+      const dx = (maxX-minX)/modX, dy = (maxY-minY)/modY;
       const metragem = segs.reduce((acc,[a,b])=>acc+Math.hypot(b[0]-a[0], b[1]-a[1]), 0);
       return { segs, modX, modY, dx, dy, metragem };
     }
@@ -1071,10 +1104,10 @@
         vereditoTitulo = "Gaiola de Faraday (Cumeeira/Beirais) ou Telha Metálica como Captor Natural";
         vereditoTexto = `Avaliar continuidade e espessura da telha metálica (Tabela 3: t' ≥ 0,5 mm aço / 0,65 mm Al); caso inferior, instalar malha ≤ ${paramNP.malha}×${paramNP.malha} m.`;
       } else {
-        vereditoTitulo = "Método Misto (Gaiola de Faraday na Cobertura + Captores Pontuais no Núcleo Elevado)";
+        vereditoTitulo = "Gaiola de Faraday (Método das Malhas) — Método Principal Único";
         vereditoTexto = p.local
-          ? `Na torre real (H=${p.H} m, telha amianto 10% não condutora), adota-se malha dedicada ≤ ${paramNP.malha}×${paramNP.malha} m sobre o telhado + anel e Franklin local no Platô/C. Máquinas (+${(p.H+p.hAtico).toFixed(1)} m) + proteção lateral nos 20% superiores.`
-          : `Adota-se Gaiola de Faraday (${malhaInfo.modX}×${malhaInfo.modY} vãos) associada a captores locais no reservatório/ático e verificação pela Esfera Rolante (R=${paramNP.R} m).`;
+          ? `Adota-se exclusivamente o Método das Malhas (Gaiola de Faraday) sobre os planos da cobertura (telha amianto 10% + calhas + Área de Escape) e anel periférico no Núcleo Elevado (+${(p.H+p.hAtico).toFixed(1)} m), com reticulado ≤ ${paramNP.malha}×${paramNP.malha} m. A Esfera Rolante (R = ${paramNP.R} m) atua apenas como critério geométrico para validar os 20% superiores da fachada (H > 20 m); não se usa mastro Franklin.`
+          : `Adota-se o Método das Malhas (Gaiola de Faraday, ${malhaInfo.modX}×${malhaInfo.modY} vãos ≤ ${paramNP.malha}×${paramNP.malha} m) na laje e no reservatório, validado geometricamente pela Esfera Rolante (R=${paramNP.R} m).`;
       }
 
       // Segurança s
@@ -1166,9 +1199,8 @@
             for (const [a,b] of d.malhaInfo.segs) {
               h += `<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="#22d3ee" stroke-width="0.16"/>`;
             }
-            // Anel e Franklin no núcleo elevado
-            h += `<rect x="8.25" y="-8.8" width="4.8" height="8.6" fill="none" stroke="#f59e0b" stroke-width="0.15" stroke-dasharray="0.4,0.2"/>`;
-            h += `<circle cx="10.65" cy="-4.5" r="0.35" fill="#f59e0b" stroke="#fff" stroke-width="0.08"><title>Captor Franklin Local (Platô/C. Máquinas +${(d.p.H+d.p.hAtico).toFixed(1)}m)</title></circle>`;
+            // Anel periférico no núcleo elevado (+52,8 m)
+            h += `<rect x="8.15" y="-8.9" width="5.0" height="8.8" fill="none" stroke="#f59e0b" stroke-width="0.16" stroke-dasharray="0.4,0.2"><title>Anel Captor Periférico no Núcleo Elevado (+${(d.p.H+d.p.hAtico).toFixed(1)} m)</title></rect>`;
           }
           if (showPilares) {
             for (const p of BLUEPRINT.pilaresTorre) {
@@ -1176,11 +1208,13 @@
             }
           }
           if (showCotas) {
-            h += `<text x="4.1" y="-13.2" fill="#cbd5e1" font-size="0.82" text-anchor="middle">TELHA AMIANTO 10%</text>`;
-            h += `<text x="16.5" y="-14.12" fill="#38bdf8" font-size="0.72" text-anchor="middle">CALHA 2%</text>`;
-            h += `<text x="10.65" y="-4.9" fill="#fbbf24" font-size="0.7" text-anchor="middle" font-weight="700">C.MÁQ / PLATÔ (+${(d.p.H+d.p.hAtico).toFixed(1)}m)</text>`;
-            h += `<text x="16.2" y="-4.5" fill="#34d399" font-size="0.72" text-anchor="middle">ÁREA ESCAPE</text>`;
-            h += `<text x="12.48" y="-20.6" fill="#94a3b8" font-size="0.85" text-anchor="middle">L = 24,95 m (Perímetro real = 91,00 m)</text>`;
+            h += `<text x="4.0" y="-16.8" fill="#cbd5e1" font-size="0.78" text-anchor="middle">TELHA AMIANTO 10%</text>`;
+            h += `<text x="18.8" y="-16.8" fill="#cbd5e1" font-size="0.78" text-anchor="middle">TELHA AMIANTO 10%</text>`;
+            h += `<text x="16.5" y="-14.22" fill="#38bdf8" font-size="0.68" text-anchor="middle">CALHA 2%</text>`;
+            h += `<text x="10.65" y="-2.2" fill="#fbbf24" font-size="0.66" text-anchor="middle" font-weight="700">NÚCLEO +${(d.p.H+d.p.hAtico).toFixed(1)}m</text>`;
+            h += `<text x="10.65" y="-3.3" fill="#fde68a" font-size="0.56" text-anchor="middle">(C. Máq / Platô / Escada)</text>`;
+            h += `<text x="16.2" y="-4.5" fill="#34d399" font-size="0.68" text-anchor="middle">ÁREA ESCAPE</text>`;
+            h += `<text x="12.48" y="-21.1" fill="#94a3b8" font-size="0.85" text-anchor="middle">L = 24,95 m × W = 19,55 m (Perímetro real = 91,00 m)</text>`;
           }
         } else {
           h += `<rect x="0" y="${-W}" width="${L}" height="${W}" fill="rgba(56,65,82,0.5)" stroke="#e2e8f0" stroke-width="${Math.max(L,W)*0.008}"/>`;
@@ -1197,13 +1231,19 @@
           if (showCotas) h += `<text x="${L/2}" y="${-(W+pad*0.35)}" fill="#94a3b8" font-size="${Math.max(L,W)*0.032}" text-anchor="middle">${L.toFixed(1)} m × ${W.toFixed(1)} m</text>`;
         }
 
-        // Descidas
+        // Descidas com rótulos deslocados para fora do contorno
         const rDesc = Math.max(L,W)*0.017;
         const corDesc = d.descNat ? "#ef4444" : "#facc15";
+        const cxM = L/2, cyM = W/2;
         for (const pt of d.ptsDesc) {
           h += `<circle cx="${pt.x}" cy="${-pt.y}" r="${rDesc}" fill="${corDesc}" stroke="#fff" stroke-width="${rDesc*0.28}"><title>${pt.rotulo}</title></circle>`;
           if (showCotas) {
-            h += `<text x="${pt.x + rDesc*1.3}" y="${-(pt.y - rDesc*0.5)}" fill="#fff" font-size="${rDesc*1.85}" font-weight="700">${pt.rotulo}</text>`;
+            const outX = pt.x >= cxM ? 1 : -1;
+            const outY = pt.y >= cyM ? 1 : -1;
+            const tx = pt.x + (Math.abs(pt.x - cxM) > L*0.28 ? outX*rDesc*1.6 : 0);
+            const ty = -(pt.y + (Math.abs(pt.y - cyM) > W*0.25 ? outY*rDesc*1.8 : 0));
+            const anchor = Math.abs(pt.x - cxM) > L*0.28 ? (outX > 0 ? "start" : "end") : "middle";
+            h += `<text x="${tx}" y="${ty}" fill="#fff" font-size="${rDesc*1.8}" font-weight="700" text-anchor="${anchor}">${pt.rotulo}</text>`;
           }
         }
         svg.innerHTML = h;
@@ -1214,10 +1254,10 @@
         `;
       } else if (abaAtiva === "aterramento") {
         if (d.p.local) {
-          svg.setAttribute("viewBox", `-7 -29 41 37`);
-          let h = `<rect x="-7" y="-29" width="41" height="37" fill="#0d1322"/>`;
+          svg.setAttribute("viewBox", `-7 -30 41 38`);
+          let h = `<rect x="-7" y="-30" width="41" height="38" fill="#0d1322"/>`;
           if (showZonas) {
-            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreno)}" fill="none" stroke="#ef4444" stroke-width="0.16" stroke-dasharray="0.6,0.35"><title>Limites do Terreno</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreno)}" fill="none" stroke="#ef4444" stroke-width="0.16" stroke-dasharray="0.6,0.35"><title>Limites do Terreno (Lote)</title></polygon>`;
             h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="rgba(30,41,59,0.72)" stroke="#94a3b8" stroke-width="0.22"><title>Subsolo (800,2 m²)</title></polygon>`;
             h += `<polygon points="${polyStr(BLUEPRINT.poligonoGerador)}" fill="rgba(245,158,11,0.30)" stroke="#f59e0b" stroke-width="0.18"><title>Grupo Gerador</title></polygon>`;
           }
@@ -1228,29 +1268,41 @@
           }
           if (showMalha) {
             if (d.arrEf !== "tipo_a_radial") {
-              const offset = d.arrEf === "tipo_b_anel" ? 1.0 : 0.0;
+              const offset = d.arrEf === "tipo_b_anel" ? 0.8 : 0.0;
               const anel = BLUEPRINT.poligonoSubsolo.map(([x,y])=>[x + (x>15?offset:-offset), y + (y>10?offset:-offset)]);
               const corA = d.arrEf === "tipo_b_fundacao" ? "#10b981" : "#22d3ee";
-              h += `<polygon points="${polyStr(anel)}" fill="none" stroke="${corA}" stroke-width="0.30"><title>Malha de Aterramento Tipo B</title></polygon>`;
+              h += `<polygon points="${polyStr(anel)}" fill="none" stroke="${corA}" stroke-width="0.30"><title>Anel Perimetral Tipo B</title></polygon>`;
+              // Interligações internas da malha de fundação / vigas baldrame ligando CIs e BEP ao anel
+              const eixos = [
+                [[0.05,16.60],[30.40,16.60]], [[0.05,6.80],[30.10,6.80]],
+                [[13.03,0.00],[13.03,26.65]], [[24.73,-4.65],[24.73,26.65]],
+                [[7.65,12.75],[13.03,12.75]]
+              ];
+              for (const [a,b] of eixos) {
+                h += `<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="${corA}" stroke-width="0.18" stroke-dasharray="0.45,0.25"/>`;
+              }
+              for (const pt of d.ptsDesc) {
+                let alvoY = Math.abs(pt.y - 16.60) <= Math.abs(pt.y - 6.80) ? 16.60 : 6.80;
+                if (pt.y < 2.0) alvoY = 0.0;
+                h += `<line x1="${pt.x}" y1="${-pt.y}" x2="${pt.x}" y2="${-alvoY}" stroke="${corA}" stroke-width="0.22"/>`;
+              }
             } else {
               for (const pt of d.ptsDesc) {
                 const dx = pt.x >= 12 ? 2.4 : -2.4, dy = pt.y >= 10 ? 2.4 : -2.4;
                 h += `<line x1="${pt.x}" y1="${-pt.y}" x2="${pt.x+dx}" y2="${-(pt.y+dy)}" stroke="#22d3ee" stroke-width="0.26"/>`;
               }
             }
-            // Interligação BEP -> Gerador
-            h += `<line x1="7.65" y1="-12.75" x2="8.8" y2="-12.75" stroke="#ec4899" stroke-width="0.22" stroke-dasharray="0.3,0.2"/>`;
           }
           d.ptsDesc.forEach((pt, idx)=>{
             h += `<rect x="${pt.x-0.42}" y="${-(pt.y+0.42)}" width="0.84" height="0.84" fill="#10b981" stroke="#fff" stroke-width="0.1"/>`;
-            if (showCotas) h += `<text x="${pt.x+0.6}" y="${-(pt.y+0.5)}" fill="#fde047" font-size="0.85" font-weight="700">CI-${idx+1}</text>`;
+            if (showCotas) h += `<text x="${pt.x+0.65}" y="${-(pt.y+0.55)}" fill="#fde047" font-size="0.85" font-weight="700">CI-${idx+1}</text>`;
           });
           // BEP
           h += `<circle cx="8.9" cy="-12.75" r="0.55" fill="#ec4899" stroke="#fff" stroke-width="0.12"/>`;
           if (showCotas) {
-            h += `<text x="9.6" y="-12.45" fill="#fff" font-size="0.95" font-weight="700">BEP</text>`;
+            h += `<text x="9.7" y="-12.45" fill="#fff" font-size="0.95" font-weight="700">BEP</text>`;
             h += `<text x="5.4" y="-12.5" fill="#fbbf24" font-size="0.72" text-anchor="middle" font-weight="700">GERADOR</text>`;
-            h += `<text x="15.5" y="-27.5" fill="#cbd5e1" font-size="0.9">SUBSOLO (30,8 × 31,3 m) &amp; LIMITES DO TERRENO</text>`;
+            h += `<text x="15.4" y="-28.1" fill="#cbd5e1" font-size="0.88" text-anchor="middle">MALHA DE ATERRAMENTO NO SUBSOLO (30,8 × 31,3 m) &amp; LIMITES DO TERRENO</text>`;
           }
           svg.innerHTML = h;
         } else {
@@ -1361,16 +1413,17 @@
       document.getElementById("parecer-risco").innerHTML = `<div class="callout ${d.mitigado?'ok':'danger'}"><strong>Conclusão NBR 5419-2:</strong> Adotar <strong>SPDA + DPS Nível ${d.npAdotado}</strong> (A_d = ${d.Ad.toFixed(0)} m², N_d = ${d.Nd.toFixed(4)} /ano).</div>`;
 
       // Métodos
-      document.getElementById("veredito-metodo").innerHTML = `<div class="callout ok"><strong>Veredito Normativo (Nível ${d.npAdotado} | R = ${d.paramNP.R} m | Malha máx. ${d.paramNP.malha}×${d.paramNP.malha} m):</strong> ${d.vereditoTitulo}. ${d.vereditoTexto}</div>`;
-      const stFrank = d.p.H >= d.paramNP.R ? ["Inaplicável","badge-bad"] : (d.p.cob==="ceramica" && d.hMastro<=5 ? ["Recomendado","badge-ok"] : ["Restrito","badge-warn"]);
-      const stEsf = d.p.H > 20 ? ["Recomendado (Obrig. H>20m)","badge-ok"] : ["Complementar","badge-warn"];
-      const stFar = d.p.cob === "ceramica" && stFrank[0]==="Recomendado" ? ["Restrito (Estética)","badge-warn"] : ["Recomendado","badge-ok"];
+      document.getElementById("veredito-metodo").innerHTML = `<div class="callout ok"><strong>Método Escolhido (Nível ${d.npAdotado} | R = ${d.paramNP.R} m | Malha máx. ${d.paramNP.malha}×${d.paramNP.malha} m):</strong> ${d.vereditoTitulo}.<br/>${d.vereditoTexto}</div>`;
+      const usaFranklin = d.p.cob === "ceramica" && d.hMastro && d.hMastro <= 5;
+      const stFrank = usaFranklin ? ["✅ Método Adotado (Principal)","badge-ok"] : ["❌ Não utilizado na torre","badge-bad"];
+      const stFar = usaFranklin ? ["Restrito (Estética)","badge-warn"] : ["✅ Método Adotado (Principal)","badge-ok"];
+      const stEsf = d.p.H > 20 ? ["📐 Verificação Obrigatória (H>20m)","badge-ok"] : ["📐 Verificação Complementar","badge-warn"];
       document.getElementById("tabela-metodos").innerHTML = `
-        <thead><tr><th>Método (NBR 5419-3)</th><th>Status</th><th>Critério e Aplicação na Edificação</th></tr></thead>
+        <thead><tr><th>Método (NBR 5419-3)</th><th>Papel no Projeto</th><th>Justificativa Técnica (Por que usar ou descartar)</th></tr></thead>
         <tbody>
-          <tr><td><strong>Franklin (Ângulo α)</strong></td><td><span class="badge ${stFrank[1]}">${stFrank[0]}</span></td><td>${d.alfa ? `α ≈ ${d.alfa.toFixed(1)}° (mastro estimado ~${d.hMastro.toFixed(1)} m para cobrir semidiagonal).` : `Vedado para planta geral: H (${d.p.H} m) ≥ R (${d.paramNP.R} m). Uso apenas em saliências locais.`}</td></tr>
-          <tr><td><strong>Esfera Rolante (R = ${d.paramNP.R} m)</strong></td><td><span class="badge ${stEsf[1]}">${stEsf[0]}</span></td><td>${d.p.H > 20 ? `Obrigatória para verificar descargas laterais nos 20% superiores (+${(0.8*d.p.H).toFixed(1)} m a +${d.p.H.toFixed(1)} m).` : `Validação geométrica complementar de sombras de proteção.`}</td></tr>
-          <tr><td><strong>Gaiola de Faraday (Malhas)</strong></td><td><span class="badge ${stFar[1]}">${stFar[0]}</span></td><td>Reticulado calculado de ${d.malhaInfo.dx.toFixed(2)}×${d.malhaInfo.dy.toFixed(2)} m (≤ ${d.paramNP.malha}×${d.paramNP.malha} m), garantindo divisão de corrente nas descidas.</td></tr>
+          <tr><td><strong>Gaiola de Faraday (Malhas)</strong></td><td><span class="badge ${stFar[1]}">${stFar[0]}</span></td><td>${usaFranklin ? "Dispensada pela estética do telhado cerâmico compacto." : `É o <strong>único sistema de captação instalado</strong>: malha seguindo os eixos da cobertura (${d.malhaInfo.dx.toFixed(2)}×${d.malhaInfo.dy.toFixed(2)} m ≤ ${d.paramNP.malha}×${d.paramNP.malha} m) e anel no núcleo elevado, dividindo a corrente pelas ${d.nDesc} descidas.`}</td></tr>
+          <tr><td><strong>Esfera Rolante (R = ${d.paramNP.R} m)</strong></td><td><span class="badge ${stEsf[1]}">${stEsf[0]}</span></td><td><strong>Não é um para-raios separado:</strong> é a ferramenta geométrica usada para validar os 20% superiores da fachada (+${(0.8*d.p.H).toFixed(1)} m a +${d.p.H.toFixed(1)} m) e desníveis onde a malha atua.</td></tr>
+          <tr><td><strong>Franklin (Ângulo α)</strong></td><td><span class="badge ${stFrank[1]}">${stFrank[0]}</span></td><td>${usaFranklin ? `Adotado para cobertura compacta (α ≈ ${d.alfa.toFixed(1)}°).` : (d.p.H >= d.paramNP.R ? `<strong>Inaplicável por norma:</strong> H (${d.p.H} m) ≥ R (${d.paramNP.R} m).` : `<strong>Descartado na torre:</strong> exigiria mastro inviável de ~${d.hMastro.toFixed(1)} m (opcional apenas minicaptor de 0,60 m se houver antena/exaustor isolado).`)}</td></tr>
         </tbody>`;
 
       // Descidas e Segurança s

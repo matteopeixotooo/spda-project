@@ -24,6 +24,7 @@ from blueprint_data import (
     POLIGONO_SUBSOLO_M,
     POLIGONO_TERRENO_M,
     ZONAS_COBERTURA,
+    gerar_interligacoes_subsolo,
 )
 from document_generator import gerar_memorial_docx
 from physical_design import (
@@ -564,7 +565,7 @@ def construir_grafico_aterramento(
         x_range = [-margem, L + margem]
         y_range = [-margem, W + margem]
 
-    # 5. Eletrodo de aterramento (Anel Tipo B ou Radiais Tipo A)
+    # 5. Eletrodo de aterramento (Anel Tipo B + interligações internas ou Radiais Tipo A)
     if arranjo in {"tipo_b_fundacao", "tipo_b_anel"}:
         anel = poligono_anel + [poligono_anel[0]]
         cor_anel = "#10B981" if arranjo == "tipo_b_fundacao" else "#22D3EE"
@@ -580,6 +581,21 @@ def construir_grafico_aterramento(
                 ),
             )
         )
+        if projeto.usa_plantas_locais and descidas.get("pontos_descidas"):
+            inter = gerar_interligacoes_subsolo(descidas["pontos_descidas"], (bep_x, bep_y))
+            ix, iy = [], []
+            for pa, pb in inter:
+                ix.extend([pa[0], pb[0], None])
+                iy.extend([pa[1], pb[1], None])
+            fig.add_trace(
+                go.Scatter(
+                    x=ix,
+                    y=iy,
+                    mode="lines",
+                    line={"color": cor_anel, "width": 2.0, "dash": "dot"},
+                    name="Interligações Baldrame / Ramais CIs & BEP",
+                )
+            )
 
     # 6. Caixas de inspeção junto às prumadas de descida
     if descidas.get("pontos_descidas"):
@@ -986,7 +1002,10 @@ def main() -> None:
     # CARD EM DESTAQUE — MÉTODO DE CAPTAÇÃO RECOMENDADO E TABELA COMPARATIVA
     # =========================================================================
     icone_status = {
+        "Adotado (Principal)": "🟢 Adotado (Principal)",
         "Recomendado": "🟢 Recomendado",
+        "Verificação Geométrica": "🔵 Verificação Geométrica",
+        "Não utilizado": "⚪ Não utilizado",
         "Restrito": "🟡 Restrito",
         "Inaplicável": "🔴 Inaplicável",
     }
