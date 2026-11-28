@@ -578,12 +578,14 @@
         { nome:"Área de Escape (49,45 m²)", tipo:"escape", pts:[[13.25,0.0],[19.15,0.0],[19.15,9.0],[13.25,9.0]] }
       ],
       poligonoTerreno: [
-        [-4.15, 22.68], [-4.15, -5.85], [30.40, -5.85],
-        [31.50, 27.35], [-0.55, 27.35], [-0.55, 22.68]
+        [-8.55, -8.85], [32.85, -9.35], [32.85, 28.35], [-8.55, 28.35]
+      ],
+      poligonoTerreo: [
+        [-5.49, -5.65], [30.80, -6.15], [30.80, 26.65], [-5.49, 26.65]
       ],
       poligonoSubsolo: [
         [0.05, 8.80], [2.95, 6.80], [7.96, 6.80], [7.96, 0.00],
-        [19.06, 0.00], [19.06, -4.65], [29.70, -4.65], [30.80, 26.65], [0.05, 26.65]
+        [19.06, 0.00], [19.06, -4.65], [30.80, -4.65], [30.80, 26.65], [0.05, 26.65]
       ],
       poligonoGerador: [[3.16, 11.40], [7.65, 11.40], [7.65, 14.10], [3.16, 14.10]],
       pilaresTorre: [
@@ -1011,11 +1013,12 @@
         `;
       } else if (abaAtiva === "aterramento") {
         if (d.p.local) {
-          svg.setAttribute("viewBox", `-6.5 -30 40.5 38.5`);
-          let h = `<rect x="-6.5" y="-30" width="40.5" height="38.5" fill="#0d1322"/>`;
+          svg.setAttribute("viewBox", `-11 -31 46 42.5`);
+          let h = `<rect x="-11" y="-31" width="46" height="42.5" fill="#0d1322"/>`;
           if (showZonas) {
-            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreno)}" fill="rgba(239,68,68,0.05)" stroke="#ef4444" stroke-width="0.18" stroke-dasharray="0.65,0.35"><title>Limites do Terreno</title></polygon>`;
-            h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="rgba(30,41,59,0.72)" stroke="#94a3b8" stroke-width="0.20"><title>Subsolo (800,2 m²)</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreno)}" fill="rgba(148,163,184,0.03)" stroke="#ef4444" stroke-width="0.20" stroke-dasharray="0.7,0.4"><title>Limites do Terreno (Lote Revit)</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreo)}" fill="rgba(30,41,59,0.32)" stroke="#64748B" stroke-width="0.18" stroke-dasharray="0.4,0.3"><title>Muro / Embasamento Térreo (Revit)</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="rgba(30,41,59,0.75)" stroke="#94a3b8" stroke-width="0.20"><title>Subsolo (Fundação)</title></polygon>`;
             h += `<polygon points="${polyStr(BLUEPRINT.poligonoGerador)}" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="0.18"><title>Grupo Gerador</title></polygon>`;
           }
           if (showPilares) {
@@ -1028,7 +1031,7 @@
               const corA = d.arrEf === "tipo_b_fundacao" ? "#10b981" : "#22d3ee";
               h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="none" stroke="${corA}" stroke-width="0.30"><title>Anel Perimetral Tipo B (Subsolo)</title></polygon>`;
               const eixos = [
-                [[0.05,16.60],[30.45,16.60]], [[2.95,6.80],[30.10,6.80]],
+                [[0.05,16.60],[30.80,16.60]], [[2.95,6.80],[30.80,6.80]],
                 [[13.03,0.00],[13.03,26.65]], [[24.73,-4.65],[24.73,26.65]],
                 [[7.65,12.75],[13.03,12.75]]
               ];
@@ -1055,7 +1058,7 @@
           if (showCotas) {
             h += `<text x="9.7" y="-12.45" fill="#fff" font-size="0.92" font-weight="700">BEP</text>`;
             h += `<text x="5.4" y="-12.5" fill="#fbbf24" font-size="0.72" text-anchor="middle" font-weight="700">GERADOR</text>`;
-            h += `<text x="15.0" y="-28.3" fill="#cbd5e1" font-size="0.85" text-anchor="middle">SUBSOLO (30,8 × 31,3 m) DENTRO DOS LIMITES DO TERRENO</text>`;
+            h += `<text x="12.15" y="-29.3" fill="#cbd5e1" font-size="0.88" text-anchor="middle">MALHA NO SUBSOLO (ALINHADA AO LOTE E MURO DO REVIT)</text>`;
           }
           svg.innerHTML = h;
         } else {

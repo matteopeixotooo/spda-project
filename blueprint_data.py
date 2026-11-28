@@ -109,17 +109,23 @@ ZONAS_COBERTURA: list[dict[str, Any]] = [
     },
 ]
 
-# Limites do Terreno / Lote envolvendo integralmente o Subsolo e os recuos (prancha_02_Subsolo.dwg)
+# Limites do Terreno / Lote envolvendo integralmente o Embasamento/Subsolo (alinhado ao Revit)
 POLIGONO_TERRENO_M: list[tuple[float, float]] = [
-    (-4.15, 22.68),
-    (-4.15, -5.85),
-    (30.40, -5.85),
-    (31.50, 27.35),
-    (-0.55, 27.35),
-    (-0.55, 22.68),
+    (-8.55, -8.85),
+    (32.85, -9.35),
+    (32.85, 28.35),
+    (-8.55, 28.35),
 ]
 
-# Contorno externo real do Subsolo / Fundação (prancha_02_Subsolo.dwg)
+# Contorno externo do Embasamento / Térreo (referência direta do Revit: muro + estacionamento)
+POLIGONO_TERREO_M: list[tuple[float, float]] = [
+    (-5.49, -5.65),
+    (30.80, -6.15),
+    (30.80, 26.65),
+    (-5.49, 26.65),
+]
+
+# Contorno externo do Subsolo / Fundação (ortogonalizado ao eixo do Revit, mantendo área ~800 m²)
 POLIGONO_SUBSOLO_M: list[tuple[float, float]] = [
     (0.05, 8.80),
     (2.95, 6.80),
@@ -127,7 +133,7 @@ POLIGONO_SUBSOLO_M: list[tuple[float, float]] = [
     (7.96, 0.00),
     (19.06, 0.00),
     (19.06, -4.65),
-    (29.70, -4.65),
+    (30.80, -4.65),
     (30.80, 26.65),
     (0.05, 26.65),
 ]
@@ -457,8 +463,8 @@ def gerar_interligacoes_subsolo(
     """Gera as interligações da malha de fundação/subsolo contidas dentro do Subsolo."""
     segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
     # Eixos internos principais de vigas baldrame / cabo 50 mm² contidos dentro do Subsolo
-    segs.append(((0.05, 16.60), (30.45, 16.60)))
-    segs.append(((2.95, 6.80), (30.10, 6.80)))
+    segs.append(((0.05, 16.60), (30.80, 16.60)))
+    segs.append(((2.95, 6.80), (30.80, 6.80)))
     segs.append(((13.03, 0.00), (13.03, 26.65)))
     segs.append(((24.73, -4.65), (24.73, 26.65)))
     # Ligação BEP <-> Grupo Gerador <-> malha

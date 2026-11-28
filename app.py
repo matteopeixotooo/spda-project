@@ -22,6 +22,7 @@ from blueprint_data import (
     POLIGONO_COBERTURA_M,
     POLIGONO_GRUPO_GERADOR_M,
     POLIGONO_SUBSOLO_M,
+    POLIGONO_TERREO_M,
     POLIGONO_TERRENO_M,
     ZONAS_COBERTURA,
     gerar_interligacoes_subsolo,
@@ -495,7 +496,7 @@ def construir_grafico_aterramento(
     poligono_anel = aterramento["poligono_anel"]
 
     if projeto.usa_plantas_locais:
-        # 1. Limites do terreno
+        # 1. Limites do terreno (lote externo alinhado ao Revit)
         ter = POLIGONO_TERRENO_M + [POLIGONO_TERRENO_M[0]]
         fig.add_trace(
             go.Scatter(
@@ -503,7 +504,18 @@ def construir_grafico_aterramento(
                 y=[p[1] for p in ter],
                 mode="lines",
                 line={"color": "#EF4444", "width": 2.0, "dash": "dashdot"},
-                name="Limites do Terreno (prancha_02_Subsolo)",
+                name="Limites do Terreno (Lote)",
+            )
+        )
+        # 1b. Contorno do Embasamento / Térreo (referência do Revit)
+        terreo_cont = POLIGONO_TERREO_M + [POLIGONO_TERREO_M[0]]
+        fig.add_trace(
+            go.Scatter(
+                x=[p[0] for p in terreo_cont],
+                y=[p[1] for p in terreo_cont],
+                mode="lines",
+                line={"color": "#64748B", "width": 1.6, "dash": "dot"},
+                name="Muro / Embasamento Térreo (Revit)",
             )
         )
         # 2. Contorno real do Subsolo / Fundação
@@ -516,7 +528,7 @@ def construir_grafico_aterramento(
                 fillcolor="rgba(30, 41, 59, 0.70)",
                 line={"color": "#94A3B8", "width": 2.5},
                 mode="lines",
-                name="Contorno do Subsolo (30,8 × 31,3 m)",
+                name="Contorno do Subsolo (Fundação)",
             )
         )
         # 3. Sala do Grupo Gerador (Subsolo)
@@ -545,8 +557,8 @@ def construir_grafico_aterramento(
             )
         )
         bep_x, bep_y = 8.10, 12.60
-        x_range = [-6.5, 33.5]
-        y_range = [-8.0, 29.0]
+        x_range = [-10.5, 35.0]
+        y_range = [-11.0, 30.5]
     else:
         L, W = projeto.L, projeto.W
         fig.add_trace(
