@@ -109,17 +109,14 @@ ZONAS_COBERTURA: list[dict[str, Any]] = [
     },
 ]
 
-# Limites do Terreno reais extraídos de prancha_02_Subsolo.dwg:
-# Na prancha original, a polilinha de recuo frontal/esquerdo vai de (0.05, 22.68) até (29.70, -4.65),
-# enquanto as divisas norte (y=26.65) e leste (x=30.80) coincidem com o alinhamento do subsolo.
+# Limites do Terreno / Lote envolvendo integralmente o Subsolo e os recuos (prancha_02_Subsolo.dwg)
 POLIGONO_TERRENO_M: list[tuple[float, float]] = [
     (-4.15, 22.68),
     (-4.15, -5.85),
-    (29.70, -5.85),
-    (30.80, -4.65),
-    (30.80, 26.65),
-    (0.05, 26.65),
-    (0.05, 22.68),
+    (30.40, -5.85),
+    (31.50, 27.35),
+    (-0.55, 27.35),
+    (-0.55, 22.68),
 ]
 
 # Contorno externo real do Subsolo / Fundação (prancha_02_Subsolo.dwg)
@@ -457,20 +454,19 @@ def gerar_interligacoes_subsolo(
     pontos_descidas: list[dict[str, Any]],
     bep_xy: tuple[float, float] = (8.90, 12.75),
 ) -> list[tuple[tuple[float, float], tuple[float, float]]]:
-    """Gera as interligações da malha de fundação/subsolo ligando todas as CIs e o BEP ao anel."""
+    """Gera as interligações da malha de fundação/subsolo contidas dentro do Subsolo."""
     segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
-    # Eixos internos principais de vigas baldrame / cabo 50 mm² no Subsolo
-    segs.append(((0.05, 16.60), (30.40, 16.60)))
-    segs.append(((0.05, 6.80), (30.10, 6.80)))
+    # Eixos internos principais de vigas baldrame / cabo 50 mm² contidos dentro do Subsolo
+    segs.append(((0.05, 16.60), (30.45, 16.60)))
+    segs.append(((2.95, 6.80), (30.10, 6.80)))
     segs.append(((13.03, 0.00), (13.03, 26.65)))
     segs.append(((24.73, -4.65), (24.73, 26.65)))
     # Ligação BEP <-> Grupo Gerador <-> malha
     segs.append(((7.65, 12.75), bep_xy))
     segs.append((bep_xy, (13.03, 12.75)))
-    # Garante ramal de cada CI até o eixo/anel mais próximo
+    # Garante ramal de cada CI até o eixo/anel mais próximo (sem sair da parede)
     for pt in pontos_descidas:
         px, py = pt["x"], pt["y"]
-        # Conecta ao segmento horizontal y=16.60 ou y=6.80 ou borda inferior mais próxima
         alvo_y = 16.60 if abs(py - 16.60) <= abs(py - 6.80) else 6.80
         if py < 2.0:
             alvo_y = 0.0

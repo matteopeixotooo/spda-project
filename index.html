@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Projeto Executivo SPDA — ABNT NBR 5419 | Edifício 16 Pavimentos</title>
+  <title>Projeto SPDA — Edifício 16 Pavimentos | ABNT NBR 5419</title>
   <style>
     :root {
       --bg: #0b1120;
-      --bg-card: #111a2e;
-      --bg-card-alt: #16223b;
+      --card: #111a2e;
+      --card-2: #16223b;
       --border: #243454;
       --text: #e2e8f0;
-      --text-muted: #94a3b8;
+      --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #10b981;
+      --ok: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --pink: #ec4899;
-      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      --mono: "JetBrains Mono", Consolas, monospace;
       --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -27,24 +26,23 @@
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* Top Nav */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(10px);
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 0.75rem 1.25rem;
+      padding: 0.7rem 1.25rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -54,108 +52,173 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
       font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.01em;
+      font-size: 0.98rem;
     }
-    .brand-badge {
-      background: linear-gradient(135deg, #0284c7, #10b981);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 0.2rem 0.55rem;
+    .tag {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.74rem;
+      padding: 0.16rem 0.5rem;
       border-radius: 999px;
       font-weight: 700;
     }
-    .nav-links {
+    .nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.9rem;
+      gap: 1rem;
       font-size: 0.86rem;
     }
-    .nav-links a {
-      color: var(--text-muted);
-      font-weight: 500;
-      padding: 0.25rem 0.4rem;
-      border-radius: 6px;
-    }
-    .nav-links a:hover {
-      color: #fff;
-      background: var(--bg-card-alt);
-      text-decoration: none;
-    }
+    .nav a { color: var(--muted); font-weight: 500; }
+    .nav a:hover { color: #fff; text-decoration: none; }
 
     .container {
-      max-width: 1320px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 4rem;
+      padding: 1.5rem 1.25rem 3.5rem;
     }
 
-    /* Hero */
     .hero {
-      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 55%),
-                  linear-gradient(180deg, #111a2e 0%, #0d1526 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
     }
     .hero h1 {
-      margin: 0 0 0.45rem;
-      font-size: clamp(1.4rem, 2.6vw, 2.05rem);
-      line-height: 1.25;
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
     }
     .hero p {
-      margin: 0 0 1rem;
-      color: var(--text-muted);
-      max-width: 920px;
-    }
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .pill {
-      font-size: 0.78rem;
-      padding: 0.28rem 0.65rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-card-alt);
-      color: #cbd5e1;
-      font-family: var(--mono);
+      margin: 0;
+      color: var(--muted);
+      max-width: 820px;
+      font-size: 0.95rem;
     }
 
-    /* Controls Bar */
-    .controls-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.15rem 1.25rem;
+    /* 4 Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
       margin-bottom: 1.5rem;
     }
-    .controls-header {
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .kpi-sub {
+      margin-top: 0.3rem;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .kpi-sub strong { color: var(--ok); }
+    .kpi-sub.warn strong { color: var(--warn); }
+
+    .section { margin-top: 2rem; }
+    .section h2 {
+      font-size: 1.18rem;
+      margin: 0 0 0.85rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Tabs & Blueprint */
+    .tabs {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
     }
-    .controls-header h2 {
-      margin: 0;
-      font-size: 1rem;
-      color: var(--accent);
+    .tab-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
       gap: 0.85rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+    }
+    .svg-box {
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem;
+    }
+    svg.blueprint {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 520px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    /* Controls inside side card */
+    .field { margin-bottom: 0.7rem; }
     .field label {
       display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 0.28rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 0.22rem;
       font-weight: 600;
     }
     .field select, .field input {
@@ -163,166 +226,49 @@
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.48rem 0.65rem;
-      font-size: 0.88rem;
-      font-family: var(--sans);
-    }
-    .field select:focus, .field input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    /* KPI Metrics */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.5rem;
-    }
-    .kpi {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem 1.1rem;
-    }
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 0.25rem;
-    }
-    .kpi-value {
-      font-size: 1.38rem;
-      font-weight: 700;
-      font-family: var(--mono);
-      color: #fff;
-    }
-    .kpi-sub {
-      margin-top: 0.28rem;
-      font-size: 0.78rem;
-      color: var(--accent-2);
-    }
-    .kpi-sub.warn { color: var(--warn); }
-    .kpi-sub.danger { color: var(--danger); }
-
-    /* Sections */
-    .section {
-      margin-top: 2rem;
-    }
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-size: 1.25rem;
-      margin: 0 0 0.85rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .section-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
-      margin-bottom: 1.1rem;
-    }
-    .card h3 {
-      margin: 0 0 0.55rem;
-      font-size: 1.04rem;
-      color: #f8fafc;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 1.1rem;
-      align-items: start;
-    }
-    @media (max-width: 980px) {
-      .two-col { grid-template-columns: 1fr; }
-    }
-
-    /* Tabs & Blueprint SVG */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
-    .tab-btn {
-      background: var(--bg);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.5rem 0.9rem;
+      border-radius: 7px;
+      padding: 0.42rem 0.6rem;
       font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
     }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      color: #fff;
-      border-color: var(--accent);
+    .mini-summary {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: #cbd5e1;
     }
-    .layer-toggles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    .mini-summary p { margin: 0 0 0.45rem; }
+
+    /* 4 Step Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.95rem;
     }
-    .layer-toggles label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      cursor: pointer;
-    }
-    .svg-wrap {
-      background: #0d1322;
+    .step-card {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 0.5rem;
-      overflow: hidden;
+      padding: 1.05rem;
     }
-    svg.blueprint {
-      width: 100%;
-      height: auto;
-      display: block;
-      max-height: 540px;
+    .step-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      margin-top: 0.7rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+    .step-card h3 {
+      margin: 0.2rem 0 0.5rem;
+      font-size: 1rem;
+      color: #fff;
     }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
+    .step-card p {
+      margin: 0 0 0.45rem;
+      font-size: 0.87rem;
+      color: #cbd5e1;
     }
-    .swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      display: inline-block;
-    }
+    .step-card p:last-child { margin-bottom: 0; }
 
     /* Tables */
     .table-wrap {
@@ -342,107 +288,78 @@
       vertical-align: top;
     }
     th {
-      background: var(--bg-card-alt);
+      background: var(--card-2);
       color: #cbd5e1;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
     .badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 0.18rem 0.55rem;
+      padding: 0.16rem 0.5rem;
       border-radius: 999px;
       white-space: nowrap;
     }
-    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-bad { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-ok { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .b-warn { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .b-bad { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
 
-    /* Callouts */
     .callout {
-      border-radius: 10px;
-      padding: 0.9rem 1rem;
-      margin: 0.75rem 0;
-      font-size: 0.9rem;
       border-left: 4px solid var(--accent);
       background: rgba(56, 189, 248, 0.08);
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 0.9rem;
     }
-    .callout.warn {
-      border-left-color: var(--warn);
-      background: rgba(245, 158, 11, 0.1);
-    }
-    .callout.ok {
-      border-left-color: var(--accent-2);
-      background: rgba(16, 185, 129, 0.1);
-    }
-    .callout.danger {
-      border-left-color: var(--danger);
-      background: rgba(239, 68, 68, 0.1);
-    }
+    .callout.warn { border-left-color: var(--warn); background: rgba(245,158,11,0.1); }
+    .callout.ok { border-left-color: var(--ok); background: rgba(16,185,129,0.1); }
 
-    .guide-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
-    }
-    .guide-box {
-      background: var(--bg-card-alt);
+    /* Collapsible technical details */
+    details {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1rem;
+      padding: 0.85rem 1.05rem;
+      margin-bottom: 0.75rem;
     }
-    .guide-box h4 {
-      margin: 0 0 0.45rem;
-      color: var(--accent);
-      font-size: 0.96rem;
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .guide-box ul {
-      margin: 0.4rem 0 0;
-      padding-left: 1.15rem;
-      color: #cbd5e1;
-      font-size: 0.87rem;
-    }
-    .guide-box li { margin-bottom: 0.35rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "▾"; color: var(--accent); font-size: 1rem; }
+    details[open] summary::after { content: "▴"; }
+    details .det-body { margin-top: 0.85rem; }
 
     code.mono {
       font-family: var(--mono);
       font-size: 0.84em;
       background: rgba(15, 23, 42, 0.85);
-      padding: 0.12rem 0.38rem;
-      border-radius: 5px;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
       border: 1px solid var(--border);
       color: #7dd3fc;
     }
     footer {
-      margin-top: 3rem;
-      padding-top: 1.25rem;
+      margin-top: 2.5rem;
+      padding-top: 1rem;
       border-top: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      color: var(--muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 0.5rem;
-    }
-    .btn-print {
-      background: var(--bg-card-alt);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .btn-print:hover { border-color: var(--accent); }
-    @media print {
-      .topbar, .controls-panel, .tabs, .layer-toggles, .btn-print { display: none !important; }
-      body { background: #fff; color: #0f172a; }
-      .card, .kpi, .hero { border-color: #cbd5e1; background: #fff; }
     }
   </style>
 </head>
@@ -451,255 +368,149 @@
     <div class="topbar-inner">
       <div class="brand">
         <span>⚡ Projeto Executivo SPDA</span>
-        <span class="brand-badge">ABNT NBR 5419:2015</span>
+        <span class="tag">ABNT NBR 5419</span>
       </div>
-      <nav class="nav-links">
-        <a href="#plantas">Plantas 2D & Corte</a>
-        <a href="#risco">Risco (NBR 5419-2)</a>
-        <a href="#metodos">Métodos</a>
-        <a href="#materiais">Cabos & Barras</a>
-        <a href="#descidas">Descidas & Distância s</a>
-        <a href="#aterramento">Malha de Aterramento</a>
-        <a href="#dps">DPS & BEP</a>
+      <nav class="nav">
+        <a href="#plantas">Plantas</a>
+        <a href="#guia">O Que Fazer</a>
+        <a href="#cabos">Cabos e Barras</a>
+        <a href="#calculos">Memória de Cálculo</a>
       </nav>
-      <button class="btn-print" onclick="window.print()">🖨️ Imprimir / PDF</button>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <h1>Sistema de Proteção contra Descargas Atmosféricas (SPDA) e MPS</h1>
+      <h1>SPDA do Edifício Residencial — 16 Pavimentos</h1>
       <p>
-        Dimensionamento executivo interativo fundamentado na <strong>ABNT NBR 5419 (Partes 1 a 4)</strong>
-        e nas <strong>5 pranchas arquitetônicas reais (.dwg)</strong> do edifício residencial multifamiliar de
-        <strong>16 pavimentos</strong> (Cobertura, Subsolo, Térreo, Mezzanino e Pavimento Tipo), detalhando
-        <strong>quais métodos utilizar</strong>, <strong>onde e por que instalar cada subsistema</strong>,
-        <strong>cabos e barras chatas por trecho</strong>, <strong>descidas nos pilares reais</strong> e a
-        <strong>malha de aterramento completa</strong>.
+        Dimensionamento completo a partir das 5 plantas reais (<code class="mono">local/*.dwg</code>):
+        torre de <strong>24,95 × 19,55 m</strong> (altura <strong>49,0 m</strong>, núcleo superior a <strong>52,8 m</strong>)
+        e subsolo de <strong>30,8 × 31,3 m</strong> com Grupo Gerador.
       </p>
-      <div class="pill-row">
-        <span class="pill">Torre Real: 24,95 m × 19,55 m (Perím. 91,00 m | Área 391,76 m²)</span>
-        <span class="pill">Altura: H = 49,00 m (+3,80 m Núcleo = 52,80 m)</span>
-        <span class="pill">Cobertura: Telha Fibrocimento/Amianto 10% + Núcleo Elevado</span>
-        <span class="pill">Subsolo: 30,8 × 31,3 m (800,2 m²) + Grupo Gerador</span>
-      </div>
     </section>
 
-    <!-- Simulador Interativo -->
-    <section class="controls-panel" aria-label="Parâmetros do Projeto">
-      <div class="controls-header">
-        <h2>🎛️ Parâmetros Interativos de Dimensionamento (Atualiza Plantas, Tabelas e Cálculos)</h2>
-        <span style="font-size:0.8rem;color:var(--text-muted)">Sincronizado com <code class="mono">risk_engine.py</code> e <code class="mono">physical_design.py</code></span>
-      </div>
-      <div class="controls-grid">
-        <div class="field">
-          <label for="tipologia">Tipologia / Projeto Base</label>
-          <select id="tipologia">
-            <option value="local" selected>Projeto Real — Edifício 16 Pav. (Plantas DWG)</option>
-            <option value="edificio">Edifício Vertical Genérico (Laje Plana)</option>
-            <option value="galpao">Galpão Industrial (Estrutura Metálica)</option>
-            <option value="residencia">Residência Unifamiliar (Telhado Cerâmico)</option>
-            <option value="hospital">Estrutura Especial / Hospitalar</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="ng">Densidade Ng (raios/km²/ano)</label>
-          <input id="ng" type="number" min="0.5" max="35" step="0.5" value="2.5" />
-        </div>
-        <div class="field">
-          <label for="rho">Resistividade do Solo ρ (Ω·m)</label>
-          <input id="rho" type="number" min="10" max="3000" step="25" value="150" />
-        </div>
-        <div class="field">
-          <label for="arranjo">Arranjo de Aterramento (Seção 5.4)</label>
-          <select id="arranjo">
-            <option value="auto" selected>Automático pela tipologia (Tipo B)</option>
-            <option value="tipo_b_fundacao">Tipo B — Armaduras das Fundações</option>
-            <option value="tipo_b_anel">Tipo B — Anel Externo Cobre Nu ≥ 50 mm²</option>
-            <option value="tipo_a_radial">Tipo A — Hastes / Eletrodos por Descida</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="descidas_nat">Tipo de Descidas</label>
-          <select id="descidas_nat">
-            <option value="true" selected>Naturais (Armaduras / Pilares Metálicos)</option>
-            <option value="false">Externas Aparentes (Cabo Cu / Barra Al)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cd">Localização Cd (Tabela A.1)</label>
-          <select id="cd">
-            <option value="1.0" selected>Isolada (Cd = 1,00)</option>
-            <option value="0.5">Cercada por objetos menores/iguais (Cd = 0,50)</option>
-            <option value="0.25">Cercada por edifícios mais altos (Cd = 0,25)</option>
-            <option value="2.0">Isolada em topo de colina (Cd = 2,00)</option>
-          </select>
-        </div>
-      </div>
-    </section>
+    <!-- 4 KPIs Diretos -->
+    <section class="summary-grid" id="kpis"></section>
 
-    <!-- KPIs -->
-    <section class="kpi-grid" id="kpis"></section>
-
-    <!-- 1. PLANTAS INTERATIVAS -->
+    <!-- 1. PLANTAS + SIMULADOR -->
     <section class="section" id="plantas">
-      <h2 class="section-title"><span class="section-num">1</span> Plantas Baixas Interativas do SPDA e Malha de Aterramento</h2>
+      <h2>1. Plantas do SPDA e Malha de Aterramento</h2>
       <div class="two-col">
         <div class="card">
           <div class="tabs">
-            <button class="tab-btn active" data-tab="cobertura">🏠 Planta de Cobertura (Captação + Descidas)</button>
-            <button class="tab-btn" data-tab="aterramento">🌍 Malha de Aterramento &amp; Subsolo</button>
-            <button class="tab-btn" data-tab="corte">📐 Corte Esquemático (Anéis 20 m &amp; ZPR)</button>
+            <button class="tab-btn active" data-tab="cobertura">🏠 Cobertura (Captação + Descidas)</button>
+            <button class="tab-btn" data-tab="aterramento">🌍 Subsolo (Malha de Aterramento)</button>
+            <button class="tab-btn" data-tab="corte">📐 Corte Vertical (Anéis 20 m)</button>
           </div>
-          <div class="layer-toggles" id="layer-toggles">
-            <label><input type="checkbox" id="chk-zonas" checked /> Telhado / Zonas Reais</label>
-            <label><input type="checkbox" id="chk-malha" checked /> Malha Captora / Eletrodo</label>
-            <label><input type="checkbox" id="chk-pilares" checked /> Pilares Reais (DWG)</label>
-            <label><input type="checkbox" id="chk-cotas" checked /> Cotas &amp; Rótulos</label>
+          <div class="toggles">
+            <label><input type="checkbox" id="chk-zonas" checked /> Telhado / Subsolo</label>
+            <label><input type="checkbox" id="chk-malha" checked /> Malha SPDA</label>
+            <label><input type="checkbox" id="chk-pilares" checked /> Pilares</label>
+            <label><input type="checkbox" id="chk-cotas" checked /> Rótulos</label>
           </div>
-          <div class="svg-wrap">
-            <svg id="blueprint-svg" class="blueprint" viewBox="-7 -9 42 40" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="svg-box">
+            <svg id="blueprint-svg" class="blueprint" viewBox="-5 -25 35 30" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
-          <div class="legend-bar" id="svg-legend"></div>
+          <div class="legend" id="svg-legend"></div>
         </div>
 
         <div class="card">
-          <h3>📋 Resumo Executivo da Planta Selecionada</h3>
-          <div id="resumo-planta"></div>
+          <h3 style="margin:0 0 0.75rem;font-size:0.98rem">⚙️ Ajustar Parâmetros</h3>
+          <div class="field">
+            <label for="tipologia">Edificação</label>
+            <select id="tipologia">
+              <option value="local" selected>Projeto Real — 16 Pav. (Plantas DWG)</option>
+              <option value="edificio">Edifício Vertical Genérico</option>
+              <option value="galpao">Galpão Industrial Metálico</option>
+              <option value="residencia">Residência Unifamiliar</option>
+              <option value="hospital">Hospital / Estrutura Especial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ng">Densidade de Raios Ng (raios/km²/ano)</label>
+            <input id="ng" type="number" min="0.5" max="35" step="0.5" value="2.5" />
+          </div>
+          <div class="field">
+            <label for="rho">Resistividade do Solo ρ (Ω·m)</label>
+            <input id="rho" type="number" min="10" max="3000" step="25" value="150" />
+          </div>
+          <div class="field">
+            <label for="arranjo">Malha de Aterramento (Seção 5.4)</label>
+            <select id="arranjo">
+              <option value="auto" selected>Automático (Tipo B — Fundações)</option>
+              <option value="tipo_b_fundacao">Tipo B — Armaduras das Fundações</option>
+              <option value="tipo_b_anel">Tipo B — Anel Externo Cobre 50 mm²</option>
+              <option value="tipo_a_radial">Tipo A — Hastes por Descida</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="descidas_nat">Tipo de Descidas</label>
+            <select id="descidas_nat">
+              <option value="true" selected>Naturais (Armaduras dos Pilares)</option>
+              <option value="false">Externas Aparentes (Cabo / Barra)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cd">Localização Cd (Tabela A.1)</label>
+            <select id="cd">
+              <option value="1.0" selected>Isolada (Cd = 1,00)</option>
+              <option value="0.5">Cercada (Cd = 0,50)</option>
+              <option value="0.25">Cercada por mais altos (Cd = 0,25)</option>
+              <option value="2.0">Topo de colina (Cd = 2,00)</option>
+            </select>
+          </div>
+          <div class="mini-summary" id="resumo-planta"></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. GERENCIAMENTO DE RISCO -->
-    <section class="section" id="risco">
-      <h2 class="section-title"><span class="section-num">2</span> Gerenciamento de Risco R₁ (ABNT NBR 5419-2)</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>Iteração dos Níveis de Proteção (IV → I) frente ao Limite R<sub>T</sub> = 1,00 × 10⁻⁵ /ano</h3>
-          <div class="table-wrap">
-            <table id="tabela-risco"></table>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Decomposição das Parcelas de Risco</h3>
-          <div class="table-wrap">
-            <table id="tabela-parcelas"></table>
-          </div>
-          <div id="parecer-risco"></div>
-        </div>
-      </div>
+    <!-- 2. O QUE FAZER NA PRÁTICA -->
+    <section class="section" id="guia">
+      <h2>2. O Que Fazer em Cada Parte do Prédio (Resumo Prático)</h2>
+      <div class="steps-grid" id="guia-passos"></div>
     </section>
 
-    <!-- 3. MÉTODOS DE SPDA -->
-    <section class="section" id="metodos">
-      <h2 class="section-title"><span class="section-num">3</span> Quais Métodos Utilizar, Onde e Por Quê (NBR 5419-3, Item 5.2.2 e Tabela 2)</h2>
-      <div class="card">
-        <div id="veredito-metodo"></div>
-        <div class="table-wrap">
-          <table id="tabela-metodos"></table>
-        </div>
-      </div>
-      <div class="guide-grid">
-        <div class="guide-box">
-          <h4>1. Por que NÃO usar Telha como Captor Natural aqui?</h4>
-          <ul>
-            <li>Na <code class="mono">Prancha_01_Cobertura.dwg</code>, a cobertura principal é especificada como <strong>TELHA AMIANTO (fibrocimento), inclinação 10%</strong>.</li>
-            <li>Material não metálico <strong>não conduz corrente de descarga</strong> nem atende à Tabela 3 da NBR 5419-3.</li>
-            <li>Portanto, é <strong>obrigatória uma Gaiola de Faraday dedicada</strong> sobre suportes isolantes/espaçadores ao longo de cumeeiras, espigões, beirais e calhas (incl. 2%).</li>
-          </ul>
-        </div>
-        <div class="guide-box">
-          <h4>2. Como proteger o Núcleo Elevado (+52,80 m)?</h4>
-          <ul>
-            <li>A torre possui um bloco superior de <code class="mono">5,20 × 9,00 m</code> contendo <strong>Casa de Máquinas (9,60 m²), Platô de reservatório, Escada (12,00 m²) e Área Disponível (8,82 m²)</strong>, além da <strong>Área de Escape (49,45 m²)</strong>.</li>
-            <li>Usa-se o <strong>mesmo Método das Malhas (anel periférico de Gaiola de Faraday)</strong> contornando a platibanda do núcleo elevado, interligado por no mínimo 2 condutores à malha principal. <em>(Não se usa mastro Franklin; apenas minicaptor de 0,60 m se houver antena ou exaustor saliente.)</em></li>
-          </ul>
-        </div>
-        <div class="guide-box">
-          <h4>3. Esfera Rolante é outro sistema de para-raios?</h4>
-          <ul>
-            <li><strong>Não!</strong> A Esfera Rolante (R = 20 a 60 m conforme o nível) é apenas o <strong>critério geométrico de verificação</strong> da NBR 5419-3, obrigatório quando <code class="mono">H &gt; 20 m</code>.</li>
-            <li>Ela comprova que a Gaiola de Faraday e os anéis de fachada protegem os <strong>20% superiores das fachadas</strong> (<code class="mono">+39,20 m</code> a <code class="mono">+49,00 m</code>) contra descargas laterais.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. CABOS E BARRAS CHATAS POR TRECHO -->
-    <section class="section" id="materiais">
-      <h2 class="section-title"><span class="section-num">4</span> Quais Cabos ou Barras Chatas Utilizar em Cada Local (Tabelas 6 e 7)</h2>
+    <!-- 3. CABOS E BARRAS CHATAS -->
+    <section class="section" id="cabos">
+      <h2>3. Qual Cabo ou Barra Chata Usar em Cada Local</h2>
       <div class="card">
         <div class="callout warn">
-          <strong>Regra de Ouro de Compatibilidade Galvânica (NBR 5419-3):</strong>
-          <strong>NUNCA</strong> enterre alumínio no solo (corrosão acelerada) e <strong>NUNCA</strong> conecte cobre nu diretamente sobre alumínio ou aço galvanizado sem <strong>conector bimetálico</strong> (ou terminal estanhado).
+          <strong>Atenção na obra:</strong> Nunca enterre alumínio no solo (use apenas <strong>cobre nu ≥ 50 mm²</strong>) e sempre use <strong>conector bimetálico</strong> ao unir alumínio com cobre.
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Subsistema / Local da Obra</th>
-                <th>Condutor Recomendado (Seção Mín.)</th>
-                <th>Alternativa Normativa</th>
-                <th>Como Instalar e Fixar</th>
-                <th>Por que Usar Este Material?</th>
+                <th>Local da Instalação</th>
+                <th>Material e Bitola Mínima</th>
+                <th>Onde e Como Fixar</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Malha Captora sobre Telhado Fibrocimento (10%) e Calhas (2%)</strong></td>
-                <td><strong>Cabo de cobre nu ≥ 35 mm²</strong> (7 fios)</td>
-                <td>Cabo de aço galvanizado ≥ 50 mm²</td>
-                <td>Sobre suportes isolantes/espaçadores (altura ≥ 15 cm acima da telha) a cada 1,0 m, acompanhando beirais, cumeeiras e calhas.</td>
-                <td>Maleabilidade nos caimentos e águas do telhado; alta resistência à corrosão atmosférica.</td>
+                <td><strong>Telhado de Amianto (10%) e Calhas</strong></td>
+                <td><strong>Cabo de cobre nu ≥ 35 mm²</strong></td>
+                <td>Sobre suportes isolantes (≥ 15 cm acima da telha) a cada 1 m, acompanhando beirais, calhas e divisas. <em>(Telha de amianto não conduz!)</em></td>
               </tr>
               <tr>
-                <td><strong>Malha em Lajes Planas, Platibandas, Platô e C. Máquinas (+52,80 m)</strong></td>
-                <td><strong>Barra chata de alumínio ≥ 70 mm²</strong> (ex.: <code class="mono">25 × 3 mm</code> ou <code class="mono">7/8" × 1/8"</code>)</td>
-                <td>Cabo cobre nu ≥ 35 mm² ou barra Al 50 mm² (Tab. 6)</td>
-                <td>Fixadores de poliamida/alumínio chumbados a cada 1,0 m na mureta/platibanda com juntas de dilatação térmica em arcos Ω.</td>
-                <td>Ótimo custo-benefício, menor risco de furto em lajes abertas e acabamento retilíneo sobre concreto.</td>
+                <td><strong>Núcleo Elevado (+52,8 m) e Lajes Planas</strong></td>
+                <td><strong>Barra chata de alumínio ≥ 70 mm²</strong> (25 × 3 mm)</td>
+                <td>Chumbada nas platibandas da Casa de Máquinas, Platô e Escada a cada 1 m, interligada à malha principal por no mínimo 2 descidas.</td>
               </tr>
               <tr>
-                <td><strong>Captores Pontuais Locais (Antenas, Exaustores, Platô)</strong></td>
-                <td><strong>Haste captora Franklin em cobre/latão Ø ≥ 16 mm</strong> (h = 0,60 a 1,50 m)</td>
-                <td>Mastro aço inox / galv. Ø ≥ 16 mm</td>
-                <td>Base fixada na estrutura do núcleo elevado e interligada à malha do Platô/C. Máquinas por cabo Cu 35 mm² ou conector bimetálico.</td>
-                <td>Garante cone de proteção local (ângulo α) sobre equipamentos salientes sem sobrecarregar a laje.</td>
+                <td><strong>Descidas pelos Pilares</strong></td>
+                <td><strong>Armaduras dos pilares</strong> + barra aço galv. <strong>Ø 10 mm</strong></td>
+                <td>Continuidade soldada/amarrada até o Subsolo (ensaio obrigatório <strong>≤ 0,2 Ω</strong>) com caixas de inspeção no térreo/subsolo.</td>
               </tr>
               <tr>
-                <td><strong>Descidas Naturais nos Pilares Estruturais (P01..P24)</strong></td>
-                <td><strong>Armadura contínua dos pilares</strong> + barra dedicada aço galv. a fogo <strong>Ø 10 mm (3/8")</strong></td>
-                <td>Cabo de cobre nu ≥ 35 mm² interno ao pilar (c/ barra dedicada)</td>
-                <td>Interligação elétrica entre barras verticais e estribos por solda, grampo mecânico ou arame duplo em ≥ 50% das interseções; ensaio ≤ 0,2 Ω.</td>
-                <td>Divide a corrente pelo concreto armado, elimina cabos aparentes na fachada e reduz tensão de toque.</td>
+                <td><strong>Anéis a cada 20 m (+20 m e +40 m)</strong></td>
+                <td><strong>Armadura das vigas de borda</strong> (ou Barra Al 70 mm²)</td>
+                <td>Contorna o perímetro interligando todos os pilares de descida e esquadrias metálicas nos 20% superiores (+39,2 m a +49,0 m).</td>
               </tr>
               <tr>
-                <td><strong>Descidas Externas Aparentes (se optar por não usar armadura)</strong></td>
-                <td><strong>Cabo de cobre nu ≥ 35 mm²</strong> ou <strong>Barra chata Al 70 mm²</strong></td>
-                <td>Barra chata cobre ≥ 50 mm²</td>
-                <td>Descida retilínea nos cantos vivos, afastadores a cada 1,0 m, caixa de medição a 1,5 m e eletroduto rígido isolante nos últimos 2,5 m do piso.</td>
-                <td>Fácil inspeção visual e ensaio seccionável; exige proteção mecânica e contra choque no térreo.</td>
-              </tr>
-              <tr>
-                <td><strong>Anéis Horizontais de Cintamento (+20 m, +40 m) e Fachada (20% sup.)</strong></td>
-                <td><strong>Armadura contínua das vigas de borda</strong> (natural) ou <strong>Barra chata Al 70 mm²</strong></td>
-                <td>Cabo de cobre nu ≥ 35 mm²</td>
-                <td>Contorna todo o perímetro interligando todas as prumadas de descida e esquadrias metálicas nos 20% superiores.</td>
-                <td>Equaliza potenciais entre prumadas e reduz a distância de segurança <em>s</em> e riscos de descarga lateral.</td>
-              </tr>
-              <tr>
-                <td><strong>Malha / Anel de Aterramento Enterrado no Solo (Subsolo)</strong></td>
-                <td><strong>Cabo de cobre nu ≥ 50 mm²</strong> (Tabela 7) + armadura das fundações</td>
-                <td>Barra aço cobreado ou aço galv. a fogo ≥ 90 mm² (embutido no concreto)</td>
-                <td>Profundidade ≥ 0,50 m (ou embutida nos blocos/baldrames do Subsolo), conexões por <strong>solda exotérmica</strong> ou compressão irreversível.</td>
-                <td><strong>Obrigatório cobre ≥ 50 mm² no solo</strong> (Tabela 7) para suportar corrosão e energia específica da descarga (W/R).</td>
-              </tr>
-              <tr>
-                <td><strong>Hastes de Aterramento e Interligação ao BEP / Grupo Gerador</strong></td>
-                <td><strong>Hastes aço cobreado Ø 5/8" (14,3 mm) × 2,40 m</strong> + Cabo Cu isolado verde ≥ 16–50 mm²</td>
-                <td>Haste cobreada Ø 3/4" × 3,00 m</td>
-                <td>Espaçamento entre hastes ≥ comprimento da haste (≥ 2,40 m); caixas de inspeção Ø 300 mm com tampa removível; cabos curtos ao BEP.</td>
-                <td>Garante dispersão para o solo em baixa impedância e ponto acessível de medição periódica.</td>
+                <td><strong>Malha de Aterramento no Subsolo</strong></td>
+                <td><strong>Armaduras das fundações + Cabo cobre nu ≥ 50 mm²</strong></td>
+                <td>Malha fechada pelas vigas baldrame do Subsolo + ramais para as 5 Caixas de Inspeção (CI), Grupo Gerador e BEP com solda exotérmica.</td>
               </tr>
             </tbody>
           </table>
@@ -707,110 +518,69 @@
       </div>
     </section>
 
-    <!-- 5. DESCIDAS, CINTAMENTO E DISTÂNCIA DE SEGURANÇA -->
-    <section class="section" id="descidas">
-      <h2 class="section-title"><span class="section-num">5</span> Como Ficam as Descidas, Anéis de 20 m e Distância de Segurança (s)</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>Alocação das Descidas e Equipotencialização Vertical</h3>
-          <div id="detalhe-descidas"></div>
+    <!-- 4. MEMÓRIA DE CÁLCULO RECOLHÍVEL -->
+    <section class="section" id="calculos">
+      <h2>4. Memória de Cálculo e Tabelas Normativas (Abrir para Detalhes)</h2>
+
+      <details>
+        <summary>1) Por que o método escolhido é a Gaiola de Faraday? (NBR 5419-3)</summary>
+        <div class="det-body">
+          <div id="veredito-metodo"></div>
+          <div class="table-wrap"><table id="tabela-metodos"></table></div>
         </div>
-        <div class="card">
-          <h3>Distância de Segurança contra Centelhamento (Seção 6.3)</h3>
+      </details>
+
+      <details>
+        <summary>2) Gerenciamento de Risco R₁ e Escolha do Nível de Proteção (NBR 5419-2)</summary>
+        <div class="det-body">
+          <div class="table-wrap" style="margin-bottom:0.85rem"><table id="tabela-risco"></table></div>
+          <div class="table-wrap" style="margin-bottom:0.85rem"><table id="tabela-parcelas"></table></div>
+          <div id="parecer-risco"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>3) Memória da Malha de Aterramento (Figura 3: l₁ vs. rₑ) e Distância de Segurança (s)</summary>
+        <div class="det-body">
+          <div class="table-wrap" style="margin-bottom:0.85rem"><table id="tabela-aterramento"></table></div>
+          <div id="parecer-aterramento"></div>
           <div id="detalhe-seguranca"></div>
         </div>
-      </div>
-    </section>
+      </details>
 
-    <!-- 6. MALHA DE ATERRAMENTO -->
-    <section class="section" id="aterramento">
-      <h2 class="section-title"><span class="section-num">6</span> Como Deve Ser Feita a Malha de Aterramento (NBR 5419-3, Seção 5.4)</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>Memória de Dimensionamento (Figura 3: l₁ vs. rₑ)</h3>
-          <div class="table-wrap">
-            <table id="tabela-aterramento"></table>
-          </div>
-          <div id="parecer-aterramento"></div>
+      <details>
+        <summary>4) Coordenação de DPS e Equipotencialização no Subsolo/QGBT (NBR 5419-4)</summary>
+        <div class="det-body">
+          <div class="table-wrap"><table id="tabela-dps"></table></div>
         </div>
-        <div class="card">
-          <h3>Passo a Passo Executivo no Subsolo (Plantas <code class="mono">local/</code>)</h3>
-          <div class="guide-box" style="margin-bottom:0.75rem">
-            <h4>Onde Passa e Como Executar</h4>
-            <ul>
-              <li><strong>Eletrodo Natural Tipo B (Fundações do Subsolo):</strong> interligar as armaduras das sapatas, blocos sobre estacas e vigas baldrame periféricas ao longo dos <code class="mono">121,6 m</code> de contorno do Subsolo (<code class="mono">800,2 m²</code>).</li>
-              <li><strong>Se Anel Externo Dedicado:</strong> lançar cabo de <strong>cobre nu ≥ 50 mm²</strong> a <code class="mono">0,50 m</code> de profundidade, afastado <code class="mono">1,00 m</code> das paredes dentro dos limites do terreno, com <strong>solda exotérmica</strong> em todas as derivações.</li>
-              <li><strong>Caixas de Inspeção (CI):</strong> prever uma caixa acessível na base de cada prumada de descida (ex.: <code class="mono">CI-1..CI-5</code> no Nível IV) para conexão de teste e ensaio de continuidade (<strong>≤ 0,2 Ω</strong>).</li>
-              <li><strong>BEP e Grupo Gerador:</strong> instalar o Barramento de Equipotencialização Principal próximo ao QGBT / sala do <strong>Grupo Gerador</strong> (lateral esquerda do Subsolo), interligando neutro do gerador, carcaça, tanque, tubulações metálicas e trilhos dos elevadores.</li>
-            </ul>
-          </div>
-          <div class="callout ok" style="margin:0">
-            <strong>Controle de Tensão de Toque e Passo (Seção 8):</strong> Quando as descidas são embutidas nos pilares de concreto armado e o piso do Subsolo/Térreo é de concreto sobre malha equipotencializada, o risco de choque por toque/passo é fortemente atenuado.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. DPS E BEP -->
-    <section class="section" id="dps">
-      <h2 class="section-title"><span class="section-num">7</span> Coordenação de DPS e Zonas de Proteção contra Raios (NBR 5419-4)</h2>
-      <div class="card">
-        <div class="table-wrap">
-          <table id="tabela-dps"></table>
-        </div>
-      </div>
+      </details>
     </section>
 
     <footer>
-      <span>Projeto Executivo SPDA — ABNT NBR 5419:2015 (Partes 1 a 4) &amp; NBR 5410 | Baseado nas pranchas <code class="mono">local/*.dwg</code></span>
-      <span>Repositório GitHub: <a href="https://github.com/matteopeixotooo/spda-project" target="_blank" rel="noopener">matteopeixotooo/spda-project</a></span>
+      <span>SPDA — ABNT NBR 5419:2015 | Baseado nas pranchas <code class="mono">local/*.dwg</code></span>
+      <span><a href="https://github.com/matteopeixotooo/spda-project" target="_blank" rel="noopener">GitHub: matteopeixotooo/spda-project</a></span>
     </footer>
   </main>
 
   <script>
-    // =========================================================================
-    // DADOS GEOMÉTRICOS REAIS EXTRAÍDOS DAS 5 PRANCHAS DWG (local/)
-    // =========================================================================
     const BLUEPRINT = {
-      envelope: [24.95, 19.55],
       poligonoCobertura: [
         [0.00, 6.90], [8.05, 6.90], [8.05, 0.00], [19.15, 0.00],
         [19.15, 5.10], [24.95, 5.10], [24.95, 19.10], [11.55, 19.10],
         [11.55, 18.10], [8.20, 18.10], [8.20, 19.55], [0.00, 19.55]
       ],
       zonasCobertura: [
-        {
-          nome: "Telhado Amianto/Fibrocimento (10%)",
-          tipo: "telhado",
-          pts: [[0,6.9],[8.05,6.9],[8.05,9],[24.95,9],[24.95,19.1],[11.55,19.1],[11.55,18.1],[8.2,18.1],[8.2,19.55],[0,19.55]]
-        },
-        {
-          nome: "Telhado Amianto Leste (10%)",
-          tipo: "telhado",
-          pts: [[19.15,5.1],[24.95,5.1],[24.95,9.0],[19.15,9.0]]
-        },
-        {
-          nome: "Calha Principal (2%)",
-          tipo: "calha",
-          pts: [[0.15,13.65],[24.8,13.65],[24.8,14.4],[0.15,14.4]]
-        },
-        {
-          nome: "Calha Leste (2%)",
-          tipo: "calha",
-          pts: [[19.15,5.1],[24.8,5.1],[24.8,6.1],[19.15,6.1]]
-        },
-        {
-          nome: "Núcleo Elevado (C. Máquinas / Platô / Escada)",
-          tipo: "nucleo",
-          pts: [[8.05,0.0],[13.25,0.0],[13.25,9.0],[8.05,9.0]]
-        },
-        {
-          nome: "Área de Escape Descoberta (49,45 m²)",
-          tipo: "escape",
-          pts: [[13.25,0.0],[19.15,0.0],[19.15,9.0],[13.25,9.0]]
-        }
+        { nome:"Telhado Amianto (10%)", tipo:"telhado", pts:[[0,6.9],[8.05,6.9],[8.05,9],[24.95,9],[24.95,19.1],[11.55,19.1],[11.55,18.1],[8.2,18.1],[8.2,19.55],[0,19.55]] },
+        { nome:"Telhado Amianto Leste (10%)", tipo:"telhado", pts:[[19.15,5.1],[24.95,5.1],[24.95,9.0],[19.15,9.0]] },
+        { nome:"Calha Principal (2%)", tipo:"calha", pts:[[0.15,13.65],[24.8,13.65],[24.8,14.4],[0.15,14.4]] },
+        { nome:"Calha Leste (2%)", tipo:"calha", pts:[[19.15,5.1],[24.8,5.1],[24.8,6.1],[19.15,6.1]] },
+        { nome:"Núcleo Elevado (+52,8 m)", tipo:"nucleo", pts:[[8.05,0.0],[13.25,0.0],[13.25,9.0],[8.05,9.0]] },
+        { nome:"Área de Escape (49,45 m²)", tipo:"escape", pts:[[13.25,0.0],[19.15,0.0],[19.15,9.0],[13.25,9.0]] }
       ],
-      poligonoTerreno: [[-4.15, 22.68], [-4.15, -5.85], [29.70, -5.85], [30.80, -4.65], [30.80, 26.65], [0.05, 26.65], [0.05, 22.68]],
+      poligonoTerreno: [
+        [-4.15, 22.68], [-4.15, -5.85], [30.40, -5.85],
+        [31.50, 27.35], [-0.55, 27.35], [-0.55, 22.68]
+      ],
       poligonoSubsolo: [
         [0.05, 8.80], [2.95, 6.80], [7.96, 6.80], [7.96, 0.00],
         [19.06, 0.00], [19.06, -4.65], [29.70, -4.65], [30.80, 26.65], [0.05, 26.65]
@@ -833,18 +603,18 @@
     };
 
     const PERFIS = {
-      local:      { nome:"Projeto Real — Edifício 16 Pav. (Plantas local/)", L:24.95, W:19.55, H:49.0, hAtico:3.8, ng:2.5, rf:1e-2, rp:0.5, lf:2e-2, hz:1.0, rtPiso:1e-2, cob:"plana", descNat:true, local:true },
-      edificio:   { nome:"Edifício Vertical Genérico (Laje Plana)", L:24.0,  W:18.0,  H:49.0, hAtico:3.8, ng:2.5, rf:1e-2, rp:0.5, lf:2e-2, hz:1.0, rtPiso:1e-2, cob:"plana", descNat:true, local:false },
-      galpao:     { nome:"Galpão Industrial (Estrutura Metálica)", L:60.0,  W:30.0,  H:9.0,  hAtico:0.0, ng:4.0, rf:1e-2, rp:0.5, lf:2e-2, hz:2.0, rtPiso:1e-2, cob:"metalica", descNat:true, local:false },
-      residencia: { nome:"Residência Unifamiliar (Telhado Cerâmico)", L:15.0,  W:10.0,  H:6.0,  hAtico:1.5, ng:6.0, rf:1e-2, rp:1.0, lf:1e-2, hz:1.0, rtPiso:1e-3, cob:"ceramica", descNat:false, local:false },
-      hospital:   { nome:"Estrutura Especial / Hospitalar", L:45.0,  W:25.0,  H:24.0, hAtico:4.0, ng:4.0, rf:1e-2, rp:0.5, lf:1e-1, hz:5.0, rtPiso:1e-2, cob:"plana", descNat:true, local:false }
+      local:      { nome:"Edifício Real 16 Pav. (Plantas local/)", L:24.95, W:19.55, H:49.0, hAtico:3.8, ng:2.5, rf:1e-2, rp:0.5, lf:2e-2, hz:1.0, rtPiso:1e-2, cob:"plana", descNat:true, local:true },
+      edificio:   { nome:"Edifício Vertical Genérico", L:24.0,  W:18.0,  H:49.0, hAtico:3.8, ng:2.5, rf:1e-2, rp:0.5, lf:2e-2, hz:1.0, rtPiso:1e-2, cob:"plana", descNat:true, local:false },
+      galpao:     { nome:"Galpão Industrial Metálico", L:60.0,  W:30.0,  H:9.0,  hAtico:0.0, ng:4.0, rf:1e-2, rp:0.5, lf:2e-2, hz:2.0, rtPiso:1e-2, cob:"metalica", descNat:true, local:false },
+      residencia: { nome:"Residência Unifamiliar", L:15.0,  W:10.0,  H:6.0,  hAtico:1.5, ng:6.0, rf:1e-2, rp:1.0, lf:1e-2, hz:1.0, rtPiso:1e-3, cob:"ceramica", descNat:false, local:false },
+      hospital:   { nome:"Hospital / Estrutura Especial", L:45.0,  W:25.0,  H:24.0, hAtico:4.0, ng:4.0, rf:1e-2, rp:0.5, lf:1e-1, hz:5.0, rtPiso:1e-2, cob:"plana", descNat:true, local:false }
     };
 
     const TAB2 = {
-      I:   { R:20, malha:5,  espDesc:10, PB:0.02, PEB:0.01, ki:0.08, iimp:"25 kA/polo (100 kA total) - 10/350 µs" },
-      II:  { R:30, malha:10, espDesc:10, PB:0.05, PEB:0.02, ki:0.06, iimp:"18,75 a 25 kA/polo (75–100 kA) - 10/350 µs" },
-      III: { R:45, malha:15, espDesc:15, PB:0.10, PEB:0.05, ki:0.04, iimp:"12,5 kA/polo (50 kA total) - 10/350 µs" },
-      IV:  { R:60, malha:20, espDesc:20, PB:0.20, PEB:0.05, ki:0.04, iimp:"12,5 kA/polo (50 kA total) - 10/350 µs" }
+      I:   { R:20, malha:5,  espDesc:10, PB:0.02, PEB:0.01, ki:0.08, iimp:"25 kA/polo (10/350 µs)" },
+      II:  { R:30, malha:10, espDesc:10, PB:0.05, PEB:0.02, ki:0.06, iimp:"18,75–25 kA/polo (10/350 µs)" },
+      III: { R:45, malha:15, espDesc:15, PB:0.10, PEB:0.05, ki:0.04, iimp:"12,5 kA/polo (10/350 µs)" },
+      IV:  { R:60, malha:20, espDesc:20, PB:0.20, PEB:0.05, ki:0.04, iimp:"12,5 kA/polo (10/350 µs)" }
     };
 
     const CURVA_ALFA = {
@@ -954,7 +724,6 @@
           }
         }
       }
-      // Anel independente do Núcleo Elevado (+52,8 m)
       const nucleo = [[8.05,0],[13.25,0],[13.25,9],[8.05,9]];
       for (let i=0;i<4;i++) segs.push([nucleo[i], nucleo[(i+1)%4]]);
 
@@ -1049,17 +818,14 @@
       const descNat = document.getElementById("descidas_nat").value === "true";
       const Cd = parseFloat(document.getElementById("cd").value) || 1.0;
 
-      // NBR 5419-2 Risco R1
       const Ad = p.L*p.W + 2*(p.L+p.W)*3*p.H + Math.PI*Math.pow(3*p.H, 2);
       const Nd = Ng * Ad * Cd * 1e-6;
       const La = p.rtPiso * 1e-2;
       const Lb = p.rp * p.rf * p.hz * p.lf;
-      const RaBase = Nd * 1.0 * La;
-      const RbBase = Nd * 1.0 * Lb;
-      const Nl1 = Ng * (40*500) * 1.0 * 0.5 * 1.0 * 1e-6;
-      const Nl2 = Ng * (40*500) * 0.5 * 0.5 * 1.0 * 1e-6;
-      const RuBase = (Nl1 + Nl2) * La;
-      const RvBase = (Nl1 + Nl2) * Lb;
+      const RaBase = Nd * La, RbBase = Nd * Lb;
+      const Nl1 = Ng * 20000 * 1.0 * 0.5 * 1e-6;
+      const Nl2 = Ng * 20000 * 0.5 * 0.5 * 1e-6;
+      const RuBase = (Nl1 + Nl2) * La, RvBase = (Nl1 + Nl2) * Lb;
       const R1Init = RaBase + RbBase + RuBase + RvBase;
       const RT = 1e-5;
 
@@ -1091,41 +857,36 @@
       const espEfetivo = perimCob / nDesc;
       const ptsDesc = p.local ? descidasReais(nDesc, descNat) : descidasRetangulo(p.L, p.W, nDesc);
 
-      // Método de captação
       const semidiag = 0.5 * Math.hypot(p.L, p.W);
       const alfa = p.H < paramNP.R ? calcAlfa(p.H, npAdotado) : null;
       const hMastro = alfa ? semidiag / Math.tan(alfa*Math.PI/180) : null;
-      const ehInclinada = p.cob === "ceramica";
-      let vereditoTitulo, vereditoTexto;
-      if (ehInclinada && alfa && hMastro <= 5 && Math.max(p.L,p.W) <= 25) {
-        vereditoTitulo = "Franklin / Cabo Captor na Cumeeira (Método do Ângulo de Proteção)";
-        vereditoTexto = `Porte compacto (H=${p.H} m < R=${paramNP.R} m, α ≈ ${alfa.toFixed(1)}°) viabiliza cabo na cumeeira / hastes Franklin sem mastros desproporcionais.`;
+      const usaFranklin = p.cob === "ceramica" && alfa && hMastro <= 5 && Math.max(p.L,p.W) <= 25;
+
+      let metodoNome, metodoResumo;
+      if (usaFranklin) {
+        metodoNome = "Franklin (Ângulo α)";
+        metodoResumo = `Cabo na cumeeira e hastes Franklin (α ≈ ${alfa.toFixed(1)}°) pela cobertura cerâmica compacta.`;
       } else if (p.cob === "metalica") {
-        vereditoTitulo = "Gaiola de Faraday (Cumeeira/Beirais) ou Telha Metálica como Captor Natural";
-        vereditoTexto = `Avaliar continuidade e espessura da telha metálica (Tabela 3: t' ≥ 0,5 mm aço / 0,65 mm Al); caso inferior, instalar malha ≤ ${paramNP.malha}×${paramNP.malha} m.`;
+        metodoNome = "Gaiola de Faraday (ou Telha Natural)";
+        metodoResumo = `Usar telha metálica contínua (t' ≥ 0,5 mm aço / 0,65 mm Al) ou malha ≤ ${paramNP.malha}×${paramNP.malha} m.`;
       } else {
-        vereditoTitulo = "Gaiola de Faraday (Método das Malhas) — Método Principal Único";
-        vereditoTexto = p.local
-          ? `Adota-se exclusivamente o Método das Malhas (Gaiola de Faraday) sobre os planos da cobertura (telha amianto 10% + calhas + Área de Escape) e anel periférico no Núcleo Elevado (+${(p.H+p.hAtico).toFixed(1)} m), com reticulado ≤ ${paramNP.malha}×${paramNP.malha} m. A Esfera Rolante (R = ${paramNP.R} m) atua apenas como critério geométrico para validar os 20% superiores da fachada (H > 20 m); não se usa mastro Franklin.`
-          : `Adota-se o Método das Malhas (Gaiola de Faraday, ${malhaInfo.modX}×${malhaInfo.modY} vãos ≤ ${paramNP.malha}×${paramNP.malha} m) na laje e no reservatório, validado geometricamente pela Esfera Rolante (R=${paramNP.R} m).`;
+        metodoNome = "Gaiola de Faraday (Malhas)";
+        metodoResumo = p.local
+          ? `Único método de captação: malha na cobertura + anel no núcleo elevado (+52,8 m). Esfera Rolante (R=${paramNP.R} m) só confere os 20% superiores da fachada.`
+          : `Malha na laje e no reservatório (≤ ${paramNP.malha}×${paramNP.malha} m), com Esfera Rolante conferindo desníveis/fachada.`;
       }
 
-      // Segurança s
       const kc = nDesc <= 1 ? 1.0 : (nDesc === 2 ? 0.66 : Math.min(1.0, 0.1 + 1.0/nDesc));
       const lRef = p.H > 20 ? 20.0 : (p.H + p.hAtico);
       const sAr = (paramNP.ki * kc / 1.0) * lRef;
       const sSolido = (paramNP.ki * kc / 0.5) * lRef;
 
-      // Aterramento
       const arrEf = arrSel === "auto" ? (tipKey === "residencia" && !descNat ? "tipo_b_anel" : "tipo_b_fundacao") : arrSel;
       const l1 = calcL1(npAdotado, rho);
       const areaSub = p.local ? areaPoli(BLUEPRINT.poligonoSubsolo) : areaCob;
       const perimSub = p.local ? perimPoli(BLUEPRINT.poligonoSubsolo) : perimCob;
-      let areaMalha = areaSub, perimMalha = perimSub;
-      if (arrEf === "tipo_b_anel") {
-        perimMalha = perimSub + 8.0;
-        areaMalha = areaSub + perimSub * 1.0;
-      }
+      const areaMalha = arrEf === "tipo_b_anel" ? areaSub + perimSub : areaSub;
+      const perimMalha = arrEf === "tipo_b_anel" ? perimSub + 8.0 : perimSub;
       const re = Math.sqrt(areaMalha / Math.PI);
       const atendeL1 = arrEf === "tipo_a_radial" ? true : (re >= l1);
       const deficit = Math.max(0, l1 - re);
@@ -1143,29 +904,37 @@
         tipKey, p, Ng, rho, Cd, descNat,
         Ad, Nd, RaBase, RbBase, RuBase, RvBase, R1Init, R1Final, RT, disp, mitigado, npAdotado, iters,
         paramNP, perimCob, areaCob, malhaInfo, nDesc, espEfetivo, ptsDesc,
-        alfa, hMastro, vereditoTitulo, vereditoTexto,
+        alfa, hMastro, usaFranklin, metodoNome, metodoResumo,
         kc, lRef, sAr, sSolido,
         arrEf, l1, areaMalha, perimMalha, re, atendeL1, hastes, lHaste, metragemEnterrada, rEst
       };
     }
 
-    function renderKPIs(d) {
-      const kpis = [
-        { label:"Nível de Proteção (NBR 5419-2)", val: d.disp ? `Dispensado (Adotado ${d.npAdotado})` : `Nível ${d.npAdotado}`, sub: d.mitigado ? `R₁ = ${d.R1Final.toExponential(2)} ≤ R_T` : `R₁ > R_T (Medidas Adic.)`, cls: d.mitigado ? "" : "danger" },
-        { label:"Captação & Malha Máxima", val: `${d.malhaInfo.dx.toFixed(1)}×${d.malhaInfo.dy.toFixed(1)} m`, sub: `${d.malhaInfo.metragem.toFixed(1)} m lineares (≤ ${d.paramNP.malha}×${d.paramNP.malha} m)`, cls:"" },
-        { label:"Prumadas de Descida", val: `${d.nDesc} descidas`, sub: `Perím. ${d.perimCob.toFixed(1)} m | Espaç. ${d.espEfetivo.toFixed(1)} m (≤ ${d.paramNP.espDesc} m)`, cls:"" },
-        { label:"Malha Aterramento (Fig. 3)", val: `rₑ = ${d.re.toFixed(2)} m`, sub: d.atendeL1 ? `ATENDE l₁ = ${d.l1.toFixed(1)} m | R ≈ ${d.rEst.toFixed(2)} Ω` : `REFORÇAR (+${d.hastes} hastes) | l₁ = ${d.l1.toFixed(1)} m`, cls: d.atendeL1 ? "" : "warn" },
-        { label:"Distância de Segurança (s)", val: `s_ar ≥ ${d.sAr.toFixed(2)} m`, sub: `Concreto/Alv: ≥ ${d.sSolido.toFixed(2)} m (l = ${d.lRef.toFixed(0)} m)`, cls:"" }
-      ];
-      document.getElementById("kpis").innerHTML = kpis.map(k=>`
-        <div class="kpi">
-          <div class="kpi-label">${k.label}</div>
-          <div class="kpi-value">${k.val}</div>
-          <div class="kpi-sub ${k.cls}">${k.sub}</div>
-        </div>`).join("");
-    }
-
     function polyStr(pts) { return pts.map(p=>`${p[0].toFixed(2)},${(-p[1]).toFixed(2)}`).join(" "); }
+
+    function renderKPIs(d) {
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">1. Método Adotado</div>
+          <div class="kpi-value">${d.metodoNome}</div>
+          <div class="kpi-sub"><strong>Malha ≤ ${d.paramNP.malha}×${d.paramNP.malha} m</strong> (~${d.malhaInfo.metragem.toFixed(0)} m lineares)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">2. Nível de Proteção</div>
+          <div class="kpi-value">${d.disp ? `Dispensado (Adot. ${d.npAdotado})` : `Nível ${d.npAdotado}`}</div>
+          <div class="kpi-sub ${d.mitigado?"":"warn"}"><strong>R₁ = ${d.R1Final.toExponential(2)}</strong> ≤ 1,0e-5</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">3. Descidas e Fachada</div>
+          <div class="kpi-value">${d.nDesc} descidas</div>
+          <div class="kpi-sub"><strong>${d.descNat?"Armaduras dos pilares":"Cabos externos"}</strong>${d.p.H>20?" + anéis a 20 m":""}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">4. Malha de Aterramento</div>
+          <div class="kpi-value">${d.arrEf==="tipo_a_radial"?"Tipo A (Hastes)":"Tipo B (Anel / Fund.)"}</div>
+          <div class="kpi-sub ${d.atendeL1?"":"warn"}"><strong>rₑ = ${d.re.toFixed(1)} m ≥ l₁ = ${d.l1.toFixed(1)} m</strong> | R ≈ ${d.rEst.toFixed(1)} Ω</div>
+        </div>`;
+    }
 
     function renderSVG(d) {
       const svg = document.getElementById("blueprint-svg");
@@ -1176,22 +945,21 @@
       const legend = document.getElementById("svg-legend");
 
       if (abaAtiva === "cobertura") {
-        const L = d.p.L, W = d.p.W;
-        const pad = Math.max(L,W)*0.18;
+        const L = d.p.L, W = d.p.W, pad = Math.max(L,W)*0.18;
         svg.setAttribute("viewBox", `${-pad} ${-(W+pad)} ${L+2*pad} ${W+2*pad}`);
         let h = `<rect x="${-pad}" y="${-(W+pad)}" width="${L+2*pad}" height="${W+2*pad}" fill="#0d1322"/>`;
 
         if (d.p.local) {
           if (showZonas) {
-            const zColors = {
-              telhado: ["rgba(148,163,184,0.20)","#64748b","0.35,0.25"],
-              calha:   ["rgba(56,189,248,0.25)","#38bdf8","none"],
-              nucleo:  ["rgba(245,158,11,0.32)","#f59e0b","0.35,0.25"],
-              escape:  ["rgba(16,185,129,0.18)","#10b981","0.25,0.25"]
+            const zc = {
+              telhado:["rgba(148,163,184,0.18)","#475569","none"],
+              calha:  ["rgba(56,189,248,0.22)","#38bdf8","none"],
+              nucleo: ["rgba(245,158,11,0.26)","#f59e0b","0.35,0.25"],
+              escape: ["rgba(16,185,129,0.16)","#10b981","0.25,0.25"]
             };
             for (const z of BLUEPRINT.zonasCobertura) {
-              const [fc, lc, da] = zColors[z.tipo];
-              h += `<polygon points="${polyStr(z.pts)}" fill="${fc}" stroke="${lc}" stroke-width="0.10" stroke-dasharray="${da}"><title>${z.nome}</title></polygon>`;
+              const [fc, lc, da] = zc[z.tipo];
+              h += `<polygon points="${polyStr(z.pts)}" fill="${fc}" stroke="${lc}" stroke-width="0.09" stroke-dasharray="${da}"><title>${z.nome}</title></polygon>`;
             }
           }
           h += `<polygon points="${polyStr(BLUEPRINT.poligonoCobertura)}" fill="none" stroke="#e2e8f0" stroke-width="0.22"/>`;
@@ -1199,47 +967,36 @@
             for (const [a,b] of d.malhaInfo.segs) {
               h += `<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="#22d3ee" stroke-width="0.16"/>`;
             }
-            // Anel periférico no núcleo elevado (+52,8 m)
-            h += `<rect x="8.15" y="-8.9" width="5.0" height="8.8" fill="none" stroke="#f59e0b" stroke-width="0.16" stroke-dasharray="0.4,0.2"><title>Anel Captor Periférico no Núcleo Elevado (+${(d.p.H+d.p.hAtico).toFixed(1)} m)</title></rect>`;
+            h += `<rect x="8.15" y="-8.9" width="5.0" height="8.8" fill="none" stroke="#f59e0b" stroke-width="0.18" stroke-dasharray="0.4,0.2"><title>Anel no Núcleo Elevado (+52,8 m)</title></rect>`;
           }
           if (showPilares) {
             for (const p of BLUEPRINT.pilaresTorre) {
-              h += `<rect x="${p.x-0.25}" y="${-(p.y+0.25)}" width="0.5" height="0.5" fill="#475569" stroke="#94a3b8" stroke-width="0.05"><title>${p.id}</title></rect>`;
+              h += `<rect x="${p.x-0.24}" y="${-(p.y+0.24)}" width="0.48" height="0.48" fill="#475569" stroke="#94a3b8" stroke-width="0.05"><title>${p.id}</title></rect>`;
             }
           }
           if (showCotas) {
-            h += `<text x="4.0" y="-16.8" fill="#cbd5e1" font-size="0.78" text-anchor="middle">TELHA AMIANTO 10%</text>`;
-            h += `<text x="18.8" y="-16.8" fill="#cbd5e1" font-size="0.78" text-anchor="middle">TELHA AMIANTO 10%</text>`;
-            h += `<text x="16.5" y="-14.22" fill="#38bdf8" font-size="0.68" text-anchor="middle">CALHA 2%</text>`;
-            h += `<text x="10.65" y="-2.2" fill="#fbbf24" font-size="0.66" text-anchor="middle" font-weight="700">NÚCLEO +${(d.p.H+d.p.hAtico).toFixed(1)}m</text>`;
-            h += `<text x="10.65" y="-3.3" fill="#fde68a" font-size="0.56" text-anchor="middle">(C. Máq / Platô / Escada)</text>`;
+            h += `<text x="4.0" y="-16.8" fill="#cbd5e1" font-size="0.76" text-anchor="middle">TELHA AMIANTO 10%</text>`;
+            h += `<text x="19.0" y="-16.8" fill="#cbd5e1" font-size="0.76" text-anchor="middle">TELHA AMIANTO 10%</text>`;
+            h += `<text x="16.5" y="-14.22" fill="#38bdf8" font-size="0.66" text-anchor="middle">CALHA 2%</text>`;
+            h += `<text x="10.65" y="-4.3" fill="#fbbf24" font-size="0.68" text-anchor="middle" font-weight="700">NÚCLEO +${(d.p.H+d.p.hAtico).toFixed(1)}m</text>`;
             h += `<text x="16.2" y="-4.5" fill="#34d399" font-size="0.68" text-anchor="middle">ÁREA ESCAPE</text>`;
-            h += `<text x="12.48" y="-21.1" fill="#94a3b8" font-size="0.85" text-anchor="middle">L = 24,95 m × W = 19,55 m (Perímetro real = 91,00 m)</text>`;
+            h += `<text x="12.48" y="-21.1" fill="#94a3b8" font-size="0.82" text-anchor="middle">Cobertura Real: 24,95 × 19,55 m (Perímetro = 91,00 m)</text>`;
           }
         } else {
           h += `<rect x="0" y="${-W}" width="${L}" height="${W}" fill="rgba(56,65,82,0.5)" stroke="#e2e8f0" stroke-width="${Math.max(L,W)*0.008}"/>`;
           if (showMalha) {
-            for (let i=0;i<=d.malhaInfo.modX;i++) {
-              const x = i*d.malhaInfo.dx;
-              h += `<line x1="${x}" y1="0" x2="${x}" y2="${-W}" stroke="#22d3ee" stroke-width="${Math.max(L,W)*0.005}"/>`;
-            }
-            for (let j=0;j<=d.malhaInfo.modY;j++) {
-              const y = j*d.malhaInfo.dy;
-              h += `<line x1="0" y1="${-y}" x2="${L}" y2="${-y}" stroke="#22d3ee" stroke-width="${Math.max(L,W)*0.005}"/>`;
-            }
+            for (let i=0;i<=d.malhaInfo.modX;i++) h += `<line x1="${i*d.malhaInfo.dx}" y1="0" x2="${i*d.malhaInfo.dx}" y2="${-W}" stroke="#22d3ee" stroke-width="${Math.max(L,W)*0.005}"/>`;
+            for (let j=0;j<=d.malhaInfo.modY;j++) h += `<line x1="0" y1="${-j*d.malhaInfo.dy}" x2="${L}" y2="${-j*d.malhaInfo.dy}" stroke="#22d3ee" stroke-width="${Math.max(L,W)*0.005}"/>`;
           }
-          if (showCotas) h += `<text x="${L/2}" y="${-(W+pad*0.35)}" fill="#94a3b8" font-size="${Math.max(L,W)*0.032}" text-anchor="middle">${L.toFixed(1)} m × ${W.toFixed(1)} m</text>`;
+          if (showCotas) h += `<text x="${L/2}" y="${-(W+pad*0.35)}" fill="#94a3b8" font-size="${Math.max(L,W)*0.032}" text-anchor="middle">${L.toFixed(1)} × ${W.toFixed(1)} m</text>`;
         }
 
-        // Descidas com rótulos deslocados para fora do contorno
-        const rDesc = Math.max(L,W)*0.017;
-        const corDesc = d.descNat ? "#ef4444" : "#facc15";
+        const rDesc = Math.max(L,W)*0.017, corDesc = d.descNat ? "#ef4444" : "#facc15";
         const cxM = L/2, cyM = W/2;
         for (const pt of d.ptsDesc) {
           h += `<circle cx="${pt.x}" cy="${-pt.y}" r="${rDesc}" fill="${corDesc}" stroke="#fff" stroke-width="${rDesc*0.28}"><title>${pt.rotulo}</title></circle>`;
           if (showCotas) {
-            const outX = pt.x >= cxM ? 1 : -1;
-            const outY = pt.y >= cyM ? 1 : -1;
+            const outX = pt.x >= cxM ? 1 : -1, outY = pt.y >= cyM ? 1 : -1;
             const tx = pt.x + (Math.abs(pt.x - cxM) > L*0.28 ? outX*rDesc*1.6 : 0);
             const ty = -(pt.y + (Math.abs(pt.y - cyM) > W*0.25 ? outY*rDesc*1.8 : 0));
             const anchor = Math.abs(pt.x - cxM) > L*0.28 ? (outX > 0 ? "start" : "end") : "middle";
@@ -1248,33 +1005,30 @@
         }
         svg.innerHTML = h;
         legend.innerHTML = `
-          <span class="legend-item"><i class="swatch" style="background:#22d3ee"></i>Malha Captora (${d.malhaInfo.dx.toFixed(1)}×${d.malhaInfo.dy.toFixed(1)} m)</span>
-          <span class="legend-item"><i class="swatch" style="background:${corDesc}"></i>Descidas (${d.nDesc}× ${d.descNat?"Naturais nos Pilares":"Externas"})</span>
-          ${d.p.local ? '<span class="legend-item"><i class="swatch" style="background:#f59e0b"></i>Núcleo Elevado (+52,8 m)</span><span class="legend-item"><i class="swatch" style="background:#64748b"></i>Telha Amianto 10% (Não Condutora)</span>' : ''}
+          <span><i class="dot" style="background:#22d3ee"></i>Malha Captora</span>
+          <span><i class="dot" style="background:${corDesc}"></i>Descidas (${d.nDesc}×)</span>
+          ${d.p.local ? '<span><i class="dot" style="background:#f59e0b"></i>Núcleo +52,8 m</span><span><i class="dot" style="background:#475569"></i>Telha Amianto 10%</span>' : ''}
         `;
       } else if (abaAtiva === "aterramento") {
         if (d.p.local) {
-          svg.setAttribute("viewBox", `-7 -30 41 38`);
-          let h = `<rect x="-7" y="-30" width="41" height="38" fill="#0d1322"/>`;
+          svg.setAttribute("viewBox", `-6.5 -30 40.5 38.5`);
+          let h = `<rect x="-6.5" y="-30" width="40.5" height="38.5" fill="#0d1322"/>`;
           if (showZonas) {
-            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreno)}" fill="none" stroke="#ef4444" stroke-width="0.16" stroke-dasharray="0.6,0.35"><title>Limites do Terreno (Lote)</title></polygon>`;
-            h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="rgba(30,41,59,0.72)" stroke="#94a3b8" stroke-width="0.22"><title>Subsolo (800,2 m²)</title></polygon>`;
-            h += `<polygon points="${polyStr(BLUEPRINT.poligonoGerador)}" fill="rgba(245,158,11,0.30)" stroke="#f59e0b" stroke-width="0.18"><title>Grupo Gerador</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoTerreno)}" fill="rgba(239,68,68,0.05)" stroke="#ef4444" stroke-width="0.18" stroke-dasharray="0.65,0.35"><title>Limites do Terreno</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="rgba(30,41,59,0.72)" stroke="#94a3b8" stroke-width="0.20"><title>Subsolo (800,2 m²)</title></polygon>`;
+            h += `<polygon points="${polyStr(BLUEPRINT.poligonoGerador)}" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="0.18"><title>Grupo Gerador</title></polygon>`;
           }
           if (showPilares) {
             for (const p of [...BLUEPRINT.pilaresTorre, ...BLUEPRINT.pilaresSubsoloExtras]) {
-              h += `<rect x="${p.x-0.25}" y="${-(p.y+0.25)}" width="0.5" height="0.5" fill="#475569" stroke="#94a3b8" stroke-width="0.05"/>`;
+              h += `<rect x="${p.x-0.24}" y="${-(p.y+0.24)}" width="0.48" height="0.48" fill="#475569" stroke="#94a3b8" stroke-width="0.05"/>`;
             }
           }
           if (showMalha) {
             if (d.arrEf !== "tipo_a_radial") {
-              const offset = d.arrEf === "tipo_b_anel" ? 0.8 : 0.0;
-              const anel = BLUEPRINT.poligonoSubsolo.map(([x,y])=>[x + (x>15?offset:-offset), y + (y>10?offset:-offset)]);
               const corA = d.arrEf === "tipo_b_fundacao" ? "#10b981" : "#22d3ee";
-              h += `<polygon points="${polyStr(anel)}" fill="none" stroke="${corA}" stroke-width="0.30"><title>Anel Perimetral Tipo B</title></polygon>`;
-              // Interligações internas da malha de fundação / vigas baldrame ligando CIs e BEP ao anel
+              h += `<polygon points="${polyStr(BLUEPRINT.poligonoSubsolo)}" fill="none" stroke="${corA}" stroke-width="0.30"><title>Anel Perimetral Tipo B (Subsolo)</title></polygon>`;
               const eixos = [
-                [[0.05,16.60],[30.40,16.60]], [[0.05,6.80],[30.10,6.80]],
+                [[0.05,16.60],[30.45,16.60]], [[2.95,6.80],[30.10,6.80]],
                 [[13.03,0.00],[13.03,26.65]], [[24.73,-4.65],[24.73,26.65]],
                 [[7.65,12.75],[13.03,12.75]]
               ];
@@ -1297,12 +1051,11 @@
             h += `<rect x="${pt.x-0.42}" y="${-(pt.y+0.42)}" width="0.84" height="0.84" fill="#10b981" stroke="#fff" stroke-width="0.1"/>`;
             if (showCotas) h += `<text x="${pt.x+0.65}" y="${-(pt.y+0.55)}" fill="#fde047" font-size="0.85" font-weight="700">CI-${idx+1}</text>`;
           });
-          // BEP
           h += `<circle cx="8.9" cy="-12.75" r="0.55" fill="#ec4899" stroke="#fff" stroke-width="0.12"/>`;
           if (showCotas) {
-            h += `<text x="9.7" y="-12.45" fill="#fff" font-size="0.95" font-weight="700">BEP</text>`;
+            h += `<text x="9.7" y="-12.45" fill="#fff" font-size="0.92" font-weight="700">BEP</text>`;
             h += `<text x="5.4" y="-12.5" fill="#fbbf24" font-size="0.72" text-anchor="middle" font-weight="700">GERADOR</text>`;
-            h += `<text x="15.4" y="-28.1" fill="#cbd5e1" font-size="0.88" text-anchor="middle">MALHA DE ATERRAMENTO NO SUBSOLO (30,8 × 31,3 m) &amp; LIMITES DO TERRENO</text>`;
+            h += `<text x="15.0" y="-28.3" fill="#cbd5e1" font-size="0.85" text-anchor="middle">SUBSOLO (30,8 × 31,3 m) DENTRO DOS LIMITES DO TERRENO</text>`;
           }
           svg.innerHTML = h;
         } else {
@@ -1310,11 +1063,9 @@
           svg.setAttribute("viewBox", `${-pad} ${-(W+pad)} ${L+2*pad} ${W+2*pad}`);
           let h = `<rect x="${-pad}" y="${-(W+pad)}" width="${L+2*pad}" height="${W+2*pad}" fill="#0d1322"/>`;
           h += `<rect x="0" y="${-W}" width="${L}" height="${W}" fill="rgba(30,41,59,0.65)" stroke="#94a3b8" stroke-width="${Math.max(L,W)*0.008}"/>`;
-          if (showMalha) {
-            if (d.arrEf !== "tipo_a_radial") {
-              const off = d.arrEf === "tipo_b_anel" ? 1.0 : 0.0;
-              h += `<rect x="${-off}" y="${-(W+off)}" width="${L+2*off}" height="${W+2*off}" fill="none" stroke="#10b981" stroke-width="${Math.max(L,W)*0.01}"/>`;
-            }
+          if (showMalha && d.arrEf !== "tipo_a_radial") {
+            const off = d.arrEf === "tipo_b_anel" ? 1.0 : 0.0;
+            h += `<rect x="${-off}" y="${-(W+off)}" width="${L+2*off}" height="${W+2*off}" fill="none" stroke="#10b981" stroke-width="${Math.max(L,W)*0.01}"/>`;
           }
           const r = Math.max(L,W)*0.015;
           d.ptsDesc.forEach((pt, idx)=>{
@@ -1324,32 +1075,22 @@
           svg.innerHTML = h;
         }
         legend.innerHTML = `
-          <span class="legend-item"><i class="swatch" style="background:#10b981"></i>Malha Tipo B / Caixas de Inspeção (CI)</span>
-          <span class="legend-item"><i class="swatch" style="background:#ec4899"></i>BEP (Equipotencialização)</span>
-          ${d.p.local ? '<span class="legend-item"><i class="swatch" style="background:#f59e0b"></i>Grupo Gerador (Subsolo)</span><span class="legend-item"><i class="swatch" style="background:#ef4444"></i>Limites do Terreno</span>' : ''}
+          <span><i class="dot" style="background:#10b981"></i>Malha Tipo B &amp; Caixas de Inspeção</span>
+          <span><i class="dot" style="background:#ec4899"></i>BEP</span>
+          ${d.p.local ? '<span><i class="dot" style="background:#f59e0b"></i>Gerador</span><span><i class="dot" style="background:#ef4444"></i>Limites do Terreno</span>' : ''}
         `;
       } else {
-        // Corte Esquemático Vertical
         svg.setAttribute("viewBox", `0 0 100 72`);
-        const hTot = d.p.H + d.p.hAtico;
-        const sc = 46 / Math.max(20, hTot);
-        const ySolo = 58, hPred = d.p.H * sc, hAt = d.p.hAtico * sc;
+        const hTot = d.p.H + d.p.hAtico, sc = 46 / Math.max(20, hTot), ySolo = 58, hPred = d.p.H*sc, hAt = d.p.hAtico*sc;
         let h = `<rect x="0" y="0" width="100" height="72" fill="#0d1322"/>`;
-        // Solo
-        h += `<rect x="0" y="${ySolo}" width="100" height="14" fill="rgba(120, 53, 15, 0.25)"/><line x1="4" y1="${ySolo}" x2="96" y2="${ySolo}" stroke="#94a3b8" stroke-width="0.4"/>`;
-        // Subsolo
+        h += `<rect x="0" y="${ySolo}" width="100" height="14" fill="rgba(120,53,15,0.25)"/><line x1="4" y1="${ySolo}" x2="96" y2="${ySolo}" stroke="#94a3b8" stroke-width="0.4"/>`;
         if (d.p.local) h += `<rect x="24" y="${ySolo}" width="52" height="5" fill="rgba(30,41,59,0.85)" stroke="#64748b" stroke-width="0.3"/><text x="50" y="${ySolo+3.3}" fill="#cbd5e1" font-size="2.2" text-anchor="middle">SUBSOLO (Gerador + Fundações Tipo B)</text>`;
-        // Torre
         h += `<rect x="30" y="${ySolo-hPred}" width="40" height="${hPred}" fill="rgba(30,41,59,0.55)" stroke="#cbd5e1" stroke-width="0.4"/>`;
-        // Núcleo elevado
         if (hAt > 0) h += `<rect x="42" y="${ySolo-hPred-hAt}" width="16" height="${hAt}" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="0.4"/>`;
-        // Captação topo
         h += `<line x1="30" y1="${ySolo-hPred}" x2="70" y2="${ySolo-hPred}" stroke="#22d3ee" stroke-width="0.7"/>`;
         h += `<line x1="42" y1="${ySolo-hPred-hAt}" x2="58" y2="${ySolo-hPred-hAt}" stroke="#22d3ee" stroke-width="0.7"/>`;
-        // Descidas laterais
         h += `<line x1="31" y1="${ySolo-hPred}" x2="31" y2="${ySolo+4}" stroke="#ef4444" stroke-width="0.6"/>`;
         h += `<line x1="69" y1="${ySolo-hPred}" x2="69" y2="${ySolo+4}" stroke="#ef4444" stroke-width="0.6"/>`;
-        // Anéis de 20m e faixa 20%
         if (d.p.H > 20) {
           for (let c=20; c<d.p.H; c+=20) {
             const yc = ySolo - c*sc;
@@ -1360,120 +1101,94 @@
           h += `<rect x="30" y="${ySolo-hPred}" width="40" height="${0.2*hPred}" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="0.3" stroke-dasharray="1,0.5"/>`;
           h += `<text x="28" y="${(y80+ySolo-hPred)/2}" fill="#f87171" font-size="2.1" text-anchor="end">20% Sup. (+${(0.8*d.p.H).toFixed(1)}m)</text>`;
         }
-        // Esfera rolante arco ilustrativo
-        h += `<path d="M 10 ${ySolo} A 34 34 0 0 1 30 ${ySolo-hPred}" fill="none" stroke="#38bdf8" stroke-width="0.35" stroke-dasharray="1.2,1"/>`;
-        h += `<text x="15" y="${ySolo-hPred*0.55}" fill="#38bdf8" font-size="2.1">Esfera R=${d.paramNP.R} m</text>`;
-        // Aterramento no solo
         h += `<line x1="22" y1="${ySolo+4.5}" x2="78" y2="${ySolo+4.5}" stroke="#10b981" stroke-width="0.8"/>`;
-        h += `<text x="50" y="6.5" fill="#f8fafc" font-size="2.7" text-anchor="middle" font-weight="700">CORTE ESQUEMÁTICO — H=${d.p.H.toFixed(1)} m (Topo +${hTot.toFixed(1)} m)</text>`;
-        h += `<text x="50" y="68" fill="#34d399" font-size="2.2" text-anchor="middle">Malha de Aterramento + BEP + DPS Classe I (ZPR 0A → ZPR 1)</text>`;
+        h += `<text x="50" y="6.5" fill="#f8fafc" font-size="2.7" text-anchor="middle" font-weight="700">CORTE VERTICAL — H = ${d.p.H.toFixed(1)} m (Topo +${hTot.toFixed(1)} m)</text>`;
         svg.innerHTML = h;
-        legend.innerHTML = `
-          <span class="legend-item"><i class="swatch" style="background:#22d3ee"></i>Captação (ZPR 0A)</span>
-          <span class="legend-item"><i class="swatch" style="background:#ef4444"></i>Descidas &amp; Faixa Lateral 20%</span>
-          <span class="legend-item"><i class="swatch" style="background:#10b981"></i>Anéis 20 m &amp; Malha Aterramento</span>
-        `;
+        legend.innerHTML = `<span><i class="dot" style="background:#22d3ee"></i>Captação</span><span><i class="dot" style="background:#ef4444"></i>Descidas &amp; 20% Sup.</span><span><i class="dot" style="background:#10b981"></i>Anéis 20 m &amp; Aterramento</span>`;
       }
     }
 
-    function renderTextos(d) {
-      // Resumo da Planta
+    function renderConteudo(d) {
       document.getElementById("resumo-planta").innerHTML = `
-        <p style="margin-top:0;color:#cbd5e1;font-size:0.9rem">
-          <strong>${d.p.nome}</strong><br/>
-          Planta: <code class="mono">${d.p.L.toFixed(2)} × ${d.p.W.toFixed(2)} m</code> |
-          Perímetro: <code class="mono">${d.perimCob.toFixed(2)} m</code> |
-          Área: <code class="mono">${d.areaCob.toFixed(2)} m²</code>
-        </p>
-        <ul style="padding-left:1.1rem;font-size:0.88rem;color:#cbd5e1">
-          <li><strong>Captação:</strong> ${d.vereditoTitulo} — vãos de <code class="mono">${d.malhaInfo.dx.toFixed(2)} × ${d.malhaInfo.dy.toFixed(2)} m</code> (≤ ${d.paramNP.malha}×${d.paramNP.malha} m), total ~<code class="mono">${d.malhaInfo.metragem.toFixed(1)} m</code>.</li>
-          <li><strong>Descidas:</strong> <code class="mono">${d.nDesc} prumadas</code> (${d.descNat ? "armaduras contínuas dos pilares" : "condutores externos aparentes"}), espaçamento médio <code class="mono">${d.espEfetivo.toFixed(2)} m</code>.</li>
-          <li><strong>Aterramento:</strong> ${d.arrEf === "tipo_b_fundacao" ? "Tipo B (fundações)" : d.arrEf === "tipo_b_anel" ? "Tipo B (anel externo cobre 50 mm²)" : "Tipo A (radiais/hastes)"} — <code class="mono">rₑ = ${d.re.toFixed(2)} m</code> vs <code class="mono">l₁ = ${d.l1.toFixed(2)} m</code> (${d.atendeL1 ? "ATENDE" : "COMPLEMENTAR"}).</li>
-          <li><strong>Distância de Segurança:</strong> <code class="mono">s_ar ≥ ${d.sAr.toFixed(2)} m</code> | <code class="mono">s_sólido ≥ ${d.sSolido.toFixed(2)} m</code>.</li>
-        </ul>
-        ${d.p.H > 20 ? `<div class="callout danger"><strong>Alerta H = ${d.p.H.toFixed(1)} m &gt; 20 m:</strong> Obrigatório proteger os 20% superiores da fachada (<code class="mono">+${(0.8*d.p.H).toFixed(1)} m</code> a <code class="mono">+${d.p.H.toFixed(1)} m</code>) e instalar anéis de cintamento a cada 20 m.</div>` : `<div class="callout ok"><strong>H = ${d.p.H.toFixed(1)} m ≤ 20 m:</strong> Isento de cintamento intermediário a cada 20 m e captação lateral.</div>`}
+        <p><strong>${d.p.nome}</strong></p>
+        <p><strong>Método:</strong> ${d.metodoNome} (≤ ${d.paramNP.malha}×${d.paramNP.malha} m)</p>
+        <p><strong>Descidas:</strong> ${d.nDesc} prumadas (${d.ptsDesc.map(p=>p.rotulo).join(", ")})</p>
+        <p><strong>Aterramento:</strong> rₑ = ${d.re.toFixed(2)} m vs l₁ = ${d.l1.toFixed(2)} m (${d.atendeL1?"Atende":"Reforçar"})</p>
+        <p><strong>Afastamento mínimo:</strong> s ≥ ${d.sAr.toFixed(2)} m no ar</p>
       `;
 
-      // Tabela Risco
-      let rowsIter = d.iters.length
-        ? d.iters.map(it=>`<tr><td><strong>Nível ${it.nv}</strong></td><td>${it.PB.toFixed(2)}</td><td>${it.PEB.toFixed(2)}</td><td>${it.r1.toExponential(3)}</td><td><span class="badge ${it.ok?'badge-ok':'badge-bad'}">${it.ok?'ATENDE':'INSUFICIENTE'}</span></td></tr>`).join("")
-        : `<tr><td colspan="5">R₁ inicial (${d.R1Init.toExponential(3)}) ≤ R_T (1,00e-5) — Dispensado pela norma (adotado Nível IV construtivo).</td></tr>`;
-      document.getElementById("tabela-risco").innerHTML = `<thead><tr><th>Nível</th><th>P_B</th><th>P_EB</th><th>R₁ Calculado</th><th>Parecer</th></tr></thead><tbody>${rowsIter}</tbody>`;
+      document.getElementById("guia-passos").innerHTML = `
+        <div class="step-card">
+          <div class="step-num">Passo 1 • Topo do Prédio</div>
+          <h3>Captação na Cobertura</h3>
+          <p>${d.metodoResumo}</p>
+          <p><strong>Condutores:</strong> ${d.p.local ? "cabo cobre nu ≥ 35 mm² no telhado de amianto + barra chata de alumínio 70 mm² no núcleo elevado (+52,8 m)." : `malha de ${d.malhaInfo.dx.toFixed(1)}×${d.malhaInfo.dy.toFixed(1)} m (~${d.malhaInfo.metragem.toFixed(0)} m lineares).`}</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Passo 2 • Estrutura Vertical</div>
+          <h3>Descidas e Anéis de 20 m</h3>
+          <p>Usar <strong>${d.nDesc} descidas</strong> (${d.descNat ? "armaduras contínuas dos pilares com ensaio ≤ 0,2 Ω" : "condutores externos aparentes"}) distribuídas no perímetro.</p>
+          <p>${d.p.H > 20 ? `<strong>Obrigatório (H &gt; 20 m):</strong> anéis de cintamento a cada 20 m e proteção lateral nos 20% superiores (+${(0.8*d.p.H).toFixed(1)} m a +${d.p.H.toFixed(1)} m).` : "Altura ≤ 20 m: dispensa anéis intermediários a cada 20 m."}</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Passo 3 • Solo / Subsolo</div>
+          <h3>Malha de Aterramento</h3>
+          <p>${d.arrEf === "tipo_b_fundacao" ? "Interligar as armaduras das fundações e vigas baldrame (Tipo B) formando uma malha fechada." : d.arrEf === "tipo_b_anel" ? `Anel enterrado de cobre nu ≥ 50 mm² (${d.metragemEnterrada.toFixed(0)} m) a 0,50 m de profundidade.` : `${d.hastes} hastes verticais × ${d.lHaste.toFixed(2)} m ligadas por cobre nu ≥ 50 mm².`}</p>
+          <p>Instalar <strong>${d.nDesc} caixas de inspeção (CI)</strong> na base das descidas e ligar ao <strong>BEP</strong>${d.p.local ? " junto ao Grupo Gerador no Subsolo" : ""}.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Passo 4 • Quadros Elétricos</div>
+          <h3>DPS e Distância Segura (s)</h3>
+          <p>Instalar <strong>DPS Classe I</strong> no QGBT (${d.paramNP.iimp}), <strong>DPS Classe II</strong> nos QDCs/elevadores e protetor nas linhas de sinal.</p>
+          <p>Manter afastamento <strong>s ≥ ${d.sAr.toFixed(2)} m</strong> no ar (ou <strong>${d.sSolido.toFixed(2)} m</strong> em alvenaria) de tubulações e antenas — ou equipotencializar ao SPDA.</p>
+        </div>`;
 
+      // Details tables
+      document.getElementById("veredito-metodo").innerHTML = `<div class="callout ok"><strong>Método Principal Único (Nível ${d.npAdotado}):</strong> ${d.metodoNome}. ${d.metodoResumo}</div>`;
+      const stFrank = d.usaFranklin ? ["✅ Adotado","b-ok"] : ["❌ Não usado na torre","b-bad"];
+      const stFar = d.usaFranklin ? ["Restrito","b-warn"] : ["✅ Adotado (Principal)","b-ok"];
+      const stEsf = d.p.H > 20 ? ["📐 Verificação (H>20m)","b-ok"] : ["📐 Verificação","b-warn"];
+      document.getElementById("tabela-metodos").innerHTML = `
+        <thead><tr><th>Método (NBR 5419-3)</th><th>Papel</th><th>Motivo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Gaiola de Faraday</strong></td><td><span class="badge ${stFar[1]}">${stFar[0]}</span></td><td>${d.usaFranklin ? "Dispensada em telhado compacto." : `Único sistema instalado: reticulado ${d.malhaInfo.dx.toFixed(2)}×${d.malhaInfo.dy.toFixed(2)} m (≤ ${d.paramNP.malha}×${d.paramNP.malha} m).`}</td></tr>
+          <tr><td><strong>Esfera Rolante (R=${d.paramNP.R} m)</strong></td><td><span class="badge ${stEsf[1]}">${stEsf[0]}</span></td><td>Não é outro para-raios: é o critério geométrico que valida os 20% superiores da fachada e desníveis.</td></tr>
+          <tr><td><strong>Franklin (Ângulo α)</strong></td><td><span class="badge ${stFrank[1]}">${stFrank[0]}</span></td><td>${d.usaFranklin ? `α ≈ ${d.alfa.toFixed(1)}°.` : (d.p.H >= d.paramNP.R ? `Inaplicável (H ≥ R=${d.paramNP.R} m).` : `Descartado (exigiria mastro ~${d.hMastro.toFixed(1)} m).`)}</td></tr>
+        </tbody>`;
+
+      const rowsIter = d.iters.length
+        ? d.iters.map(it=>`<tr><td><strong>Nível ${it.nv}</strong></td><td>${it.PB.toFixed(2)}</td><td>${it.PEB.toFixed(2)}</td><td>${it.r1.toExponential(3)}</td><td><span class="badge ${it.ok?'b-ok':'b-bad'}">${it.ok?'ATENDE':'INSUFICIENTE'}</span></td></tr>`).join("")
+        : `<tr><td colspan="5">R₁ inicial (${d.R1Init.toExponential(3)}) ≤ 1,0e-5 — Dispensado pela norma (adotado Nível IV construtivo).</td></tr>`;
+      document.getElementById("tabela-risco").innerHTML = `<thead><tr><th>Nível</th><th>P_B</th><th>P_EB</th><th>R₁</th><th>Status</th></tr></thead><tbody>${rowsIter}</tbody>`;
       document.getElementById("tabela-parcelas").innerHTML = `
-        <thead><tr><th>Parcela</th><th>Valor Sem Prot.</th></tr></thead>
+        <thead><tr><th>Parcela de Risco</th><th>Valor Inicial</th></tr></thead>
         <tbody>
           <tr><td>Ra (Choque - Estrutura)</td><td>${d.RaBase.toExponential(3)}</td></tr>
           <tr><td>Rb (Dano Físico - Estrutura)</td><td>${d.RbBase.toExponential(3)}</td></tr>
-          <tr><td>Ru (Choque - Linhas)</td><td>${d.RuBase.toExponential(3)}</td></tr>
-          <tr><td>Rv (Dano Físico - Linhas)</td><td>${d.RvBase.toExponential(3)}</td></tr>
-          <tr><td><strong>R₁ Inicial / Mitigado</strong></td><td><strong>${d.R1Init.toExponential(3)} → ${d.R1Final.toExponential(3)}</strong></td></tr>
+          <tr><td>Ru + Rv (Linhas de Energia/Sinal)</td><td>${(d.RuBase+d.RvBase).toExponential(3)}</td></tr>
+          <tr><td><strong>R₁ Inicial → Mitigado (Nível ${d.npAdotado})</strong></td><td><strong>${d.R1Init.toExponential(3)} → ${d.R1Final.toExponential(3)}</strong></td></tr>
         </tbody>`;
+      document.getElementById("parecer-risco").innerHTML = `<div class="callout ok"><strong>Resultado:</strong> A_d = ${d.Ad.toFixed(0)} m² | N_d = ${d.Nd.toFixed(4)} /ano → Adotar <strong>Nível ${d.npAdotado}</strong>.</div>`;
 
-      document.getElementById("parecer-risco").innerHTML = `<div class="callout ${d.mitigado?'ok':'danger'}"><strong>Conclusão NBR 5419-2:</strong> Adotar <strong>SPDA + DPS Nível ${d.npAdotado}</strong> (A_d = ${d.Ad.toFixed(0)} m², N_d = ${d.Nd.toFixed(4)} /ano).</div>`;
-
-      // Métodos
-      document.getElementById("veredito-metodo").innerHTML = `<div class="callout ok"><strong>Método Escolhido (Nível ${d.npAdotado} | R = ${d.paramNP.R} m | Malha máx. ${d.paramNP.malha}×${d.paramNP.malha} m):</strong> ${d.vereditoTitulo}.<br/>${d.vereditoTexto}</div>`;
-      const usaFranklin = d.p.cob === "ceramica" && d.hMastro && d.hMastro <= 5;
-      const stFrank = usaFranklin ? ["✅ Método Adotado (Principal)","badge-ok"] : ["❌ Não utilizado na torre","badge-bad"];
-      const stFar = usaFranklin ? ["Restrito (Estética)","badge-warn"] : ["✅ Método Adotado (Principal)","badge-ok"];
-      const stEsf = d.p.H > 20 ? ["📐 Verificação Obrigatória (H>20m)","badge-ok"] : ["📐 Verificação Complementar","badge-warn"];
-      document.getElementById("tabela-metodos").innerHTML = `
-        <thead><tr><th>Método (NBR 5419-3)</th><th>Papel no Projeto</th><th>Justificativa Técnica (Por que usar ou descartar)</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Gaiola de Faraday (Malhas)</strong></td><td><span class="badge ${stFar[1]}">${stFar[0]}</span></td><td>${usaFranklin ? "Dispensada pela estética do telhado cerâmico compacto." : `É o <strong>único sistema de captação instalado</strong>: malha seguindo os eixos da cobertura (${d.malhaInfo.dx.toFixed(2)}×${d.malhaInfo.dy.toFixed(2)} m ≤ ${d.paramNP.malha}×${d.paramNP.malha} m) e anel no núcleo elevado, dividindo a corrente pelas ${d.nDesc} descidas.`}</td></tr>
-          <tr><td><strong>Esfera Rolante (R = ${d.paramNP.R} m)</strong></td><td><span class="badge ${stEsf[1]}">${stEsf[0]}</span></td><td><strong>Não é um para-raios separado:</strong> é a ferramenta geométrica usada para validar os 20% superiores da fachada (+${(0.8*d.p.H).toFixed(1)} m a +${d.p.H.toFixed(1)} m) e desníveis onde a malha atua.</td></tr>
-          <tr><td><strong>Franklin (Ângulo α)</strong></td><td><span class="badge ${stFrank[1]}">${stFrank[0]}</span></td><td>${usaFranklin ? `Adotado para cobertura compacta (α ≈ ${d.alfa.toFixed(1)}°).` : (d.p.H >= d.paramNP.R ? `<strong>Inaplicável por norma:</strong> H (${d.p.H} m) ≥ R (${d.paramNP.R} m).` : `<strong>Descartado na torre:</strong> exigiria mastro inviável de ~${d.hMastro.toFixed(1)} m (opcional apenas minicaptor de 0,60 m se houver antena/exaustor isolado).`)}</td></tr>
-        </tbody>`;
-
-      // Descidas e Segurança s
-      const listaPilares = d.ptsDesc.map(pt=>`<code class="mono">${pt.rotulo}</code>`).join(" ");
-      document.getElementById("detalhe-descidas").innerHTML = `
-        <p style="font-size:0.9rem;color:#cbd5e1;margin-top:0">
-          Para perímetro de <code class="mono">${d.perimCob.toFixed(2)} m</code> e espaçamento máximo normativo de <code class="mono">${d.paramNP.espDesc} m</code> (Tabela 4, Nível ${d.npAdotado}):
-        </p>
-        <ul style="font-size:0.88rem;color:#cbd5e1;padding-left:1.15rem">
-          <li><strong>Quantidade mínima:</strong> <code class="mono">${d.nDesc} descidas</code> (espaçamento médio real de <code class="mono">${d.espEfetivo.toFixed(2)} m</code>).</li>
-          <li><strong>Pontos alocados:</strong> ${listaPilares}</li>
-          <li><strong>Continuidade elétrica:</strong> ensaio obrigatório com miliohmímetro 4 fios (1–10 A) com valor <strong>≤ 0,2 Ω</strong> entre topo e caixas de equalização no térreo/subsolo.</li>
-          ${d.p.H > 20 ? `<li><strong>Cintamento:</strong> anéis horizontais a cada 20 m (<code class="mono">${Array.from({length:Math.floor((d.p.H-1e-6)/20)},(_,i)=>`+${(i+1)*20} m`).join(", ")}</code>) interligando todas as prumadas.</li>` : ""}
-        </ul>`;
-
-      document.getElementById("detalhe-seguranca").innerHTML = `
-        <p style="font-size:0.9rem;color:#cbd5e1;margin-top:0">Fórmula normativa: <code class="mono">s = (k_i · k_c / k_m) · l</code></p>
-        <ul style="font-size:0.88rem;color:#cbd5e1;padding-left:1.15rem">
-          <li><strong>k_i (Tabela 10):</strong> <code class="mono">${d.paramNP.ki.toFixed(2)}</code> (Nível ${d.npAdotado})</li>
-          <li><strong>k_c (Divisão de corrente):</strong> <code class="mono">${d.kc.toFixed(2)}</code> (${d.nDesc} descidas)</li>
-          <li><strong>Comprimento crítico l:</strong> <code class="mono">${d.lRef.toFixed(1)} m</code> até o anel/BEP mais próximo</li>
-          <li><strong>No ar (k_m = 1,0):</strong> <code class="mono">s ≥ ${d.sAr.toFixed(2)} m</code></li>
-          <li><strong>Em alvenaria/concreto (k_m = 0,5):</strong> <code class="mono">s ≥ ${d.sSolido.toFixed(2)} m</code></li>
-        </ul>
-        <div class="callout">Se uma massa metálica (ex.: tubulação, antena, condensadora) estiver a distância menor que <strong>s</strong>, deve ser <strong>equipotencializada diretamente ao SPDA</strong>.</div>`;
-
-      // Aterramento
       document.getElementById("tabela-aterramento").innerHTML = `
-        <thead><tr><th>Parâmetro (NBR 5419-3, Seção 5.4)</th><th>Valor Dimensionado</th><th>Critério Normativo</th></tr></thead>
+        <thead><tr><th>Parâmetro (NBR 5419-3, Seção 5.4)</th><th>Valor</th><th>Critério</th></tr></thead>
         <tbody>
-          <tr><td>Arranjo de Aterramento</td><td><strong>${d.arrEf === "tipo_b_fundacao" ? "Tipo B (Fundações)" : d.arrEf === "tipo_b_anel" ? "Tipo B (Anel Externo)" : "Tipo A (Radiais/Hastes)"}</strong></td><td>Seção 5.4.2 / 5.4.4</td></tr>
-          <tr><td>Resistividade do Solo (ρ)</td><td>${d.rho.toFixed(0)} Ω·m</td><td>Entrada de projeto / Wenner</td></tr>
-          <tr><td>Comprimento Mínimo l₁</td><td><strong>${d.l1.toFixed(2)} m</strong></td><td>Figura 3 (Nível ${d.npAdotado})</td></tr>
-          <tr><td>Área / Perímetro da Malha</td><td>${d.areaMalha.toFixed(1)} m² / ${d.perimMalha.toFixed(1)} m</td><td>${d.p.local ? "Subsolo real (local/)" : "Projeção da edificação"}</td></tr>
-          <tr><td>Raio Equivalente (rₑ)</td><td><strong>${d.re.toFixed(2)} m</strong></td><td><span class="badge ${d.atendeL1?'badge-ok':'badge-warn'}">${d.atendeL1?'ATENDE (rₑ ≥ l₁)':'REFORÇAR COM HASTES'}</span></td></tr>
-          <tr><td>Hastes Verticais (Ø 5/8")</td><td>${d.hastes} un × ${d.lHaste.toFixed(2)} m</td><td>Espaçamento ≥ ${d.lHaste.toFixed(2)} m</td></tr>
-          <tr><td>Cabo Enterrado / Rabichos</td><td>~${d.metragemEnterrada.toFixed(1)} m</td><td>Cobre nu ≥ 50 mm² (Tab. 7)</td></tr>
-          <tr><td>Caixas de Inspeção</td><td>${d.nDesc} un</td><td>1 por descida (acessível)</td></tr>
-          <tr><td>Resistência Estimada (Orient.)</td><td><strong>~${d.rEst.toFixed(2)} Ω</strong></td><td>Validar na obra por terrômetro</td></tr>
+          <tr><td>Resistividade do solo (ρ)</td><td>${d.rho.toFixed(0)} Ω·m</td><td>Entrada de projeto</td></tr>
+          <tr><td>Comprimento mínimo l₁ (Fig. 3)</td><td><strong>${d.l1.toFixed(2)} m</strong></td><td>Nível ${d.npAdotado}</td></tr>
+          <tr><td>Área / Perímetro da malha</td><td>${d.areaMalha.toFixed(1)} m² / ${d.perimMalha.toFixed(1)} m</td><td>${d.p.local ? "Subsolo DWG" : "Projeção"}</td></tr>
+          <tr><td>Raio equivalente obtido (rₑ)</td><td><strong>${d.re.toFixed(2)} m</strong></td><td><span class="badge ${d.atendeL1?'b-ok':'b-warn'}">${d.atendeL1?'ATENDE (rₑ ≥ l₁)':'REFORÇAR'}</span></td></tr>
+          <tr><td>Hastes verticais (Ø 5/8")</td><td>${d.hastes} un × ${d.lHaste.toFixed(2)} m</td><td>Caixas de inspeção: ${d.nDesc} un</td></tr>
+          <tr><td>Resistência estimada</td><td><strong>~${d.rEst.toFixed(2)} Ω</strong></td><td>Validar por terrômetro</td></tr>
         </tbody>`;
+      document.getElementById("parecer-aterramento").innerHTML = `<div class="callout ${d.atendeL1?'ok':'warn'}">${d.atendeL1 ? `rₑ (${d.re.toFixed(2)} m) ≥ l₁ (${d.l1.toFixed(2)} m): dimensão da fundação atende à Figura 3.` : `rₑ (${d.re.toFixed(2)} m) &lt; l₁ (${d.l1.toFixed(2)} m): adicionar ${d.hastes} hastes de ${d.lHaste.toFixed(2)} m.`}</div>`;
+      document.getElementById("detalhe-seguranca").innerHTML = `<div class="callout"><strong>Distância de segurança s (Seção 6.3):</strong> ki = ${d.paramNP.ki.toFixed(2)}, kc = ${d.kc.toFixed(2)}, l = ${d.lRef.toFixed(1)} m → <strong>s ≥ ${d.sAr.toFixed(2)} m</strong> (ar) ou <strong>≥ ${d.sSolido.toFixed(2)} m</strong> (alvenaria/concreto).</div>`;
 
-      document.getElementById("parecer-aterramento").innerHTML = `<div class="callout ${d.atendeL1?'ok':'warn'}"><strong>Verificação Figura 3:</strong> ${d.atendeL1 ? `O raio equivalente da malha (<strong>${d.re.toFixed(2)} m</strong>) supera o mínimo normativo l₁ (<strong>${d.l1.toFixed(2)} m</strong>) para ρ = ${d.rho.toFixed(0)} Ω·m.` : `rₑ (${d.re.toFixed(2)} m) &lt; l₁ (${d.l1.toFixed(2)} m): obrigatória complementação com <strong>${d.hastes} hastes × ${d.lHaste.toFixed(2)} m</strong> (ou eletrodos horizontais adicionais).`}</div>`;
-
-      // DPS
       document.getElementById("tabela-dps").innerHTML = `
-        <thead><tr><th>Local / Transição ZPR</th><th>Classe DPS</th><th>Parâmetros Mínimos (Nível ${d.npAdotado})</th><th>Ligação ao BEP / BEL</th></tr></thead>
+        <thead><tr><th>Local / ZPR</th><th>Classe DPS</th><th>Parâmetros Mínimos</th></tr></thead>
         <tbody>
-          <tr><td><strong>QGBT / Entrada de Energia (ZPR 0A → ZPR 1)</strong></td><td>Classe I ou Combinado I+II</td><td>I_imp: <strong>${d.paramNP.iimp}</strong>; Uc ≥ 275 Vca; Up ≤ 1,5 kV</td><td>Direta ao BEP (Subsolo/Gerador), cabo Cu ≥ 16 mm², trecho ≤ 0,50 m</td></tr>
-          <tr><td><strong>QDCs / Elevadores / Bombas (ZPR 1 → ZPR 2)</strong></td><td>Classe II (8/20 µs)</td><td>In ≥ 20 kA, Imáx ≥ 40 kA, Up ≤ 1,2–1,5 kV</td><td>Coordenado com o estágio do QGBT (desacoplamento ≥ 10 m ou indutor)</td></tr>
-          <tr><td><strong>DG Telecom / CFTV / Interfone / Automação</strong></td><td>DPS Sinal / Dados</td><td>Compatível com protocolo/tensão nominal da linha</td><td>Equipotencializado ao BEL/BEP na entrada da edificação (≤ 0,50 m)</td></tr>
+          <tr><td><strong>QGBT / Entrada (ZPR 0A → 1)</strong></td><td>Classe I (10/350 µs)</td><td>${d.paramNP.iimp}, Uc ≥ 275 Vca, Up ≤ 1,5 kV, ligado ao BEP (≤ 0,5 m)</td></tr>
+          <tr><td><strong>QDCs / Elevadores (ZPR 1 → 2)</strong></td><td>Classe II (8/20 µs)</td><td>In ≥ 20 kA, Imáx ≥ 40 kA, Up ≤ 1,5 kV</td></tr>
+          <tr><td><strong>DG Telecom / CFTV / Interfone</strong></td><td>DPS Sinal / Dados</td><td>Equipotencializado ao BEL/BEP na entrada (≤ 0,5 m)</td></tr>
         </tbody>`;
     }
 
@@ -1481,7 +1196,7 @@
       const d = calcularTudo();
       renderKPIs(d);
       renderSVG(d);
-      renderTextos(d);
+      renderConteudo(d);
     }
 
     document.getElementById("tipologia").addEventListener("change", (e)=>{
