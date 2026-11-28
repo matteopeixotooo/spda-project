@@ -16,9 +16,24 @@ from typing import Any
 import plotly.graph_objects as go
 import streamlit as st
 
+from blueprint_data import (
+    PILARES_SUBSOLO_M,
+    PILARES_TORRE_M,
+    POLIGONO_COBERTURA_M,
+    POLIGONO_GRUPO_GERADOR_M,
+    POLIGONO_SUBSOLO_M,
+    POLIGONO_TERRENO_M,
+    ZONAS_COBERTURA,
+)
 from document_generator import gerar_memorial_docx
-from physical_design import PASSO_ANEIS_CINTAMENTO_M, SpdaPhysicalDesign
+from physical_design import (
+    OPCOES_ARRANJO_ATERRAMENTO,
+    PASSO_ANEIS_CINTAMENTO_M,
+    SpdaPhysicalDesign,
+)
 from risk_engine import (
+    FATORES_CD,
+    FATORES_PTA,
     LISTA_TIPOLOGIAS,
     PERFIS_TIPOLOGIA,
     RISCO_TOLERAVEL_R1,
@@ -39,9 +54,15 @@ st.set_page_config(
 def _inicializar_estado_sessao() -> None:
     """Inicializa os parâmetros de `st.session_state` com a tipologia inicial."""
     if "tipologia_selecionada" not in st.session_state:
-        tipologia_inicial = TipologiaEdificacao.EDIFICIO_VERTICAL.value
+        tipologia_inicial = TipologiaEdificacao.EDIFICIO_REAL_LOCAL.value
         st.session_state["tipologia_selecionada"] = tipologia_inicial
         _aplicar_perfil_no_estado(tipologia_inicial)
+        st.session_state["rho_input"] = 150.0
+        st.session_state["arranjo_aterramento_input"] = "auto"
+        st.session_state["profundidade_input"] = 0.50
+        st.session_state["haste_len_input"] = 2.40
+        st.session_state["cd_input"] = "isolada"
+        st.session_state["pta_input"] = "nenhuma"
 
 
 def _aplicar_perfil_no_estado(tipologia: str) -> None:
@@ -144,50 +165,100 @@ def construir_grafico_cobertura(
 
     fig = go.Figure()
 
-    # 1. Perímetro da cobertura (espessura destacada)
-    rotulo_contorno = (
-        f"Beiral do Telhado ({L:.1f}×{W:.1f} m)"
-        if codigo_captacao == "cumeeira_franklin"
-        else f"Cobertura Metálica ({L:.1f}×{W:.1f} m)"
-        if codigo_captacao == "galpao_cumeeira_telha"
-        else f"Perímetro da Laje ({L:.1f}×{W:.1f} m)"
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=[0, L, L, 0, 0],
-            y=[0, 0, W, W, 0],
-            fill="toself",
-            fillcolor="rgba(56, 65, 82, 0.55)",
-            line={"color": "#CBD5E1", "width": 5.5},
-            mode="lines",
-            name=rotulo_contorno,
-            hoverinfo="name",
-        )
-    )
-
-    # 2. Volume superior (reservatório / ático) tracejado com transparência visível
-    if projeto.h_caixa_dagua > 0:
-        l_atico = min(max(L * 0.25, 2.5), L * 0.50)
-        w_atico = min(max(W * 0.25, 2.5), W * 0.50)
-        x0 = (L - l_atico) / 2.0
-        x1 = x0 + l_atico
-        y0 = (W - w_atico) / 2.0
-        y1 = y0 + w_atico
+    # 1. Perímetro da cobertura (polígono real das pranchas local/ ou retângulo)
+    if projeto.usa_plantas_locais:
+        poli = POLIGONO_COBERTURA_M + [POLIGONO_COBERTURA_M[0]]
         fig.add_trace(
             go.Scatter(
-                x=[x0, x1, x1, x0, x0],
-                y=[y0, y0, y1, y1, y0],
+                x=[p[0] for p in poli],
+                y=[p[1] for p in poli],
                 fill="toself",
-                fillcolor="rgba(255, 165, 0, 0.24)",
-                line={"color": "#FFA500", "width": 2.4, "dash": "dash"},
+                fillcolor="rgba(56, 65, 82, 0.45)",
+                line={"color": "#CBD5E1", "width": 4.5},
                 mode="lines",
-                name=f"Reservatório / Cumeeira (+{projeto.h_total:.1f} m)",
-                hovertemplate=(
-                    "<b>Volume Superior / Elevação Complementar</b><br>"
-                    f"Elevação adicional: +{projeto.h_caixa_dagua:.2f} m (Topo +{projeto.h_total:.2f} m)<extra></extra>"
-                ),
+                name=f"Contorno Real Cobertura (Perím. {projeto.perimetro:.2f} m)",
+                hoverinfo="name",
             )
         )
+        cores_zonas = {
+            "telhado_nao_metalico": ("rgba(148, 163, 184, 0.22)", "#94A3B8", "dot"),
+            "calha": ("rgba(56, 189, 248, 0.25)", "#38BDF8", "solid"),
+            "volume_elevado": ("rgba(255, 165, 0, 0.30)", "#FFA500", "dash"),
+            "laje_descoberta": ("rgba(52, 211, 153, 0.18)", "#34D399", "dot"),
+        }
+        for zona in ZONAS_COBERTURA:
+            pz = zona["poligono"] + [zona["poligono"][0]]
+            fill_c, line_c, dash_t = cores_zonas.get(
+                zona["tipo"], ("rgba(100,116,139,0.2)", "#94A3B8", "solid")
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=[p[0] for p in pz],
+                    y=[p[1] for p in pz],
+                    fill="toself",
+                    fillcolor=fill_c,
+                    line={"color": line_c, "width": 1.6, "dash": dash_t},
+                    mode="lines",
+                    name=zona["nome"],
+                    hoverinfo="name",
+                )
+            )
+        # Pilares estruturais reais da torre
+        fig.add_trace(
+            go.Scatter(
+                x=[p["x"] for p in PILARES_TORRE_M],
+                y=[p["y"] for p in PILARES_TORRE_M],
+                mode="markers",
+                marker={"size": 7, "color": "#64748B", "symbol": "square"},
+                text=[p["id"] for p in PILARES_TORRE_M],
+                name="Pilares Estruturais Reais (Pav. Tipo)",
+                hovertemplate="Pilar %{text} (%{x:.2f} m, %{y:.2f} m)<extra></extra>",
+            )
+        )
+    else:
+        rotulo_contorno = (
+            f"Beiral do Telhado ({L:.1f}×{W:.1f} m)"
+            if codigo_captacao == "cumeeira_franklin"
+            else f"Cobertura Metálica ({L:.1f}×{W:.1f} m)"
+            if codigo_captacao == "galpao_cumeeira_telha"
+            else f"Perímetro da Laje ({L:.1f}×{W:.1f} m)"
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=[0, L, L, 0, 0],
+                y=[0, 0, W, W, 0],
+                fill="toself",
+                fillcolor="rgba(56, 65, 82, 0.55)",
+                line={"color": "#CBD5E1", "width": 5.5},
+                mode="lines",
+                name=rotulo_contorno,
+                hoverinfo="name",
+            )
+        )
+
+        # 2. Volume superior (reservatório / ático) tracejado com transparência visível
+        if projeto.h_caixa_dagua > 0:
+            l_atico = min(max(L * 0.25, 2.5), L * 0.50)
+            w_atico = min(max(W * 0.25, 2.5), W * 0.50)
+            x0 = (L - l_atico) / 2.0
+            x1 = x0 + l_atico
+            y0 = (W - w_atico) / 2.0
+            y1 = y0 + w_atico
+            fig.add_trace(
+                go.Scatter(
+                    x=[x0, x1, x1, x0, x0],
+                    y=[y0, y0, y1, y1, y0],
+                    fill="toself",
+                    fillcolor="rgba(255, 165, 0, 0.24)",
+                    line={"color": "#FFA500", "width": 2.4, "dash": "dash"},
+                    mode="lines",
+                    name=f"Reservatório / Cumeeira (+{projeto.h_total:.1f} m)",
+                    hovertemplate=(
+                        "<b>Volume Superior / Elevação Complementar</b><br>"
+                        f"Elevação adicional: +{projeto.h_caixa_dagua:.2f} m (Topo +{projeto.h_total:.2f} m)<extra></extra>"
+                    ),
+                )
+            )
 
     # 3. Subsistema de Captação conforme método dinâmico selecionado
     xs_cap: list[float | None] = []
@@ -272,16 +343,21 @@ def construir_grafico_cobertura(
             )
         )
     else:
-        # Malha Gaiola de Faraday clássica
-        for i in range(modulos_l + 1):
-            x_pos = round(i * dx, 4)
-            xs_cap.extend([x_pos, x_pos, None])
-            ys_cap.extend([0.0, W, None])
+        # Malha Gaiola de Faraday (recortada no polígono real ou retangular)
+        if captacao.get("segmentos_poligono"):
+            for pa, pb in captacao["segmentos_poligono"]:
+                xs_cap.extend([pa[0], pb[0], None])
+                ys_cap.extend([pa[1], pb[1], None])
+        else:
+            for i in range(modulos_l + 1):
+                x_pos = round(i * dx, 4)
+                xs_cap.extend([x_pos, x_pos, None])
+                ys_cap.extend([0.0, W, None])
 
-        for j in range(modulos_w + 1):
-            y_pos = round(j * dy, 4)
-            xs_cap.extend([0.0, L, None])
-            ys_cap.extend([y_pos, y_pos, None])
+            for j in range(modulos_w + 1):
+                y_pos = round(j * dy, 4)
+                xs_cap.extend([0.0, L, None])
+                ys_cap.extend([y_pos, y_pos, None])
 
         fig.add_trace(
             go.Scatter(
@@ -301,14 +377,23 @@ def construir_grafico_cobertura(
             )
         )
 
-    # 4. Pontos perimétricos das descidas (marcadores circulares contrastantes + rótulos D1..Dn)
-    pontos_descidas = calcular_pontos_descidas_perimetro(L, W, num_descidas)
-    xs_desc = [pt[0] for pt in pontos_descidas]
-    ys_desc = [pt[1] for pt in pontos_descidas]
-    rotulos_desc = [pt[2] for pt in pontos_descidas]
-    posicoes_texto = [
-        _posicao_rotulo_perimetro(pt[0], pt[1], L, W) for pt in pontos_descidas
-    ]
+    # 4. Pontos perimétricos das descidas (pilares reais local/ ou perímetro retangular)
+    if descidas.get("pontos_descidas"):
+        xs_desc = [pt["x"] for pt in descidas["pontos_descidas"]]
+        ys_desc = [pt["y"] for pt in descidas["pontos_descidas"]]
+        rotulos_desc = [pt["rotulo"] for pt in descidas["pontos_descidas"]]
+        posicoes_texto = [
+            _posicao_rotulo_perimetro(pt["x"], pt["y"], L, W)
+            for pt in descidas["pontos_descidas"]
+        ]
+    else:
+        pontos_descidas = calcular_pontos_descidas_perimetro(L, W, num_descidas)
+        xs_desc = [pt[0] for pt in pontos_descidas]
+        ys_desc = [pt[1] for pt in pontos_descidas]
+        rotulos_desc = [pt[2] for pt in pontos_descidas]
+        posicoes_texto = [
+            _posicao_rotulo_perimetro(pt[0], pt[1], L, W) for pt in pontos_descidas
+        ]
 
     tipo_pilar = (
         "Descida Natural (Pilar)"
@@ -398,6 +483,216 @@ def construir_grafico_cobertura(
     return fig
 
 
+def construir_grafico_aterramento(
+    projeto: SpdaPhysicalDesign,
+    descidas: dict[str, Any],
+    aterramento: dict[str, Any],
+) -> go.Figure:
+    """Gera planta 2D interativa da Malha de Aterramento (Subsolo/Terreno local/ ou genérica)."""
+    fig = go.Figure()
+    arranjo = aterramento["arranjo_codigo"]
+    poligono_anel = aterramento["poligono_anel"]
+
+    if projeto.usa_plantas_locais:
+        # 1. Limites do terreno
+        ter = POLIGONO_TERRENO_M + [POLIGONO_TERRENO_M[0]]
+        fig.add_trace(
+            go.Scatter(
+                x=[p[0] for p in ter],
+                y=[p[1] for p in ter],
+                mode="lines",
+                line={"color": "#EF4444", "width": 2.0, "dash": "dashdot"},
+                name="Limites do Terreno (prancha_02_Subsolo)",
+            )
+        )
+        # 2. Contorno real do Subsolo / Fundação
+        sub = POLIGONO_SUBSOLO_M + [POLIGONO_SUBSOLO_M[0]]
+        fig.add_trace(
+            go.Scatter(
+                x=[p[0] for p in sub],
+                y=[p[1] for p in sub],
+                fill="toself",
+                fillcolor="rgba(30, 41, 59, 0.70)",
+                line={"color": "#94A3B8", "width": 2.5},
+                mode="lines",
+                name="Contorno do Subsolo (30,8 × 31,3 m)",
+            )
+        )
+        # 3. Sala do Grupo Gerador (Subsolo)
+        ger = POLIGONO_GRUPO_GERADOR_M + [POLIGONO_GRUPO_GERADOR_M[0]]
+        fig.add_trace(
+            go.Scatter(
+                x=[p[0] for p in ger],
+                y=[p[1] for p in ger],
+                fill="toself",
+                fillcolor="rgba(245, 158, 11, 0.28)",
+                line={"color": "#F59E0B", "width": 2.0},
+                mode="lines",
+                name="Grupo Gerador (Equipotencialização BEP)",
+            )
+        )
+        # 4. Pilares estruturais do Subsolo
+        fig.add_trace(
+            go.Scatter(
+                x=[p["x"] for p in PILARES_SUBSOLO_M],
+                y=[p["y"] for p in PILARES_SUBSOLO_M],
+                mode="markers",
+                marker={"size": 7, "color": "#64748B", "symbol": "square"},
+                text=[p["id"] for p in PILARES_SUBSOLO_M],
+                name="Pilares do Subsolo (32 pts)",
+                hovertemplate="Pilar %{text} (%{x:.2f} m, %{y:.2f} m)<extra></extra>",
+            )
+        )
+        bep_x, bep_y = 8.10, 12.60
+        x_range = [-6.5, 33.5]
+        y_range = [-8.0, 29.0]
+    else:
+        L, W = projeto.L, projeto.W
+        fig.add_trace(
+            go.Scatter(
+                x=[0, L, L, 0, 0],
+                y=[0, 0, W, W, 0],
+                fill="toself",
+                fillcolor="rgba(56, 65, 82, 0.50)",
+                line={"color": "#CBD5E1", "width": 3.5},
+                mode="lines",
+                name=f"Projeção da Edificação ({L:.1f}×{W:.1f} m)",
+            )
+        )
+        bep_x, bep_y = 0.6, max(0.6, W * 0.15)
+        margem = max(L * 0.18, W * 0.18, 3.0)
+        x_range = [-margem, L + margem]
+        y_range = [-margem, W + margem]
+
+    # 5. Eletrodo de aterramento (Anel Tipo B ou Radiais Tipo A)
+    if arranjo in {"tipo_b_fundacao", "tipo_b_anel"}:
+        anel = poligono_anel + [poligono_anel[0]]
+        cor_anel = "#10B981" if arranjo == "tipo_b_fundacao" else "#22D3EE"
+        fig.add_trace(
+            go.Scatter(
+                x=[p[0] for p in anel],
+                y=[p[1] for p in anel],
+                mode="lines",
+                line={"color": cor_anel, "width": 3.5},
+                name=(
+                    f"Malha Tipo B ({aterramento['perimetro_malha_m']:.1f} m | "
+                    f"re={aterramento['raio_equivalente_re_m']:.1f} m)"
+                ),
+            )
+        )
+
+    # 6. Caixas de inspeção junto às prumadas de descida
+    if descidas.get("pontos_descidas"):
+        pts_ci = [(pt["x"], pt["y"], f"CI-{i+1}") for i, pt in enumerate(descidas["pontos_descidas"])]
+    else:
+        pts_ci = [
+            (pt[0], pt[1], f"CI-{i+1}")
+            for i, pt in enumerate(
+                calcular_pontos_descidas_perimetro(
+                    projeto.L, projeto.W, descidas["numero_minimo_descidas"]
+                )
+            )
+        ]
+
+    # Se Tipo A, traça hastes/radiais saindo de cada caixa de inspeção
+    if arranjo == "tipo_a_radial":
+        rx, ry = [], []
+        cx_centro = sum(p[0] for p in pts_ci) / max(1, len(pts_ci))
+        cy_centro = sum(p[1] for p in pts_ci) / max(1, len(pts_ci))
+        for px, py, _ in pts_ci:
+            dx = 1.0 if px >= cx_centro else -1.0
+            dy = 1.0 if py >= cy_centro else -1.0
+            rx.extend([px, px + 2.2 * dx, None])
+            ry.extend([py, py + 2.2 * dy, None])
+        fig.add_trace(
+            go.Scatter(
+                x=rx,
+                y=ry,
+                mode="lines",
+                line={"color": "#22D3EE", "width": 3.0},
+                name=f"Eletrodos Radiais Tipo A ({aterramento['qtd_hastes_complementares']} hastes)",
+            )
+        )
+
+    fig.add_trace(
+        go.Scatter(
+            x=[p[0] for p in pts_ci],
+            y=[p[1] for p in pts_ci],
+            mode="markers+text",
+            text=[p[2] for p in pts_ci],
+            textposition="top center",
+            textfont={"size": 10, "color": "#FDE047"},
+            marker={
+                "size": 11,
+                "color": "#10B981",
+                "symbol": "square",
+                "line": {"color": "#FFFFFF", "width": 1.6},
+            },
+            name=f"Caixas de Inspeção ({len(pts_ci)} un.)",
+        )
+    )
+
+    # 7. Marcador do BEP (Barramento de Equipotencialização Principal)
+    fig.add_trace(
+        go.Scatter(
+            x=[bep_x],
+            y=[bep_y],
+            mode="markers+text",
+            text=["BEP"],
+            textposition="middle right",
+            textfont={"size": 11, "color": "#FFFFFF", "family": "Arial Black, sans-serif"},
+            marker={
+                "size": 14,
+                "color": "#EC4899",
+                "symbol": "star",
+                "line": {"color": "#FFFFFF", "width": 1.5},
+            },
+            name="BEP (Equipotencialização Principal)",
+        )
+    )
+
+    fig.update_layout(
+        template="plotly_dark",
+        plot_bgcolor="#1E2229",
+        paper_bgcolor="#1E2229",
+        font={"color": "#E0E0E0", "size": 12},
+        title={
+            "text": (
+                f"Planta da Malha de Aterramento — {aterramento['configuracao']} "
+                f"(ρ = {aterramento['resistividade_solo_ohm_m']:.0f} Ω·m)"
+            ),
+            "x": 0.02,
+            "font": {"size": 14, "color": "#E0E0E0"},
+        },
+        xaxis={
+            "title": {"text": "Eixo X (m)", "font": {"color": "#E0E0E0"}},
+            "range": x_range,
+            "showgrid": True,
+            "gridcolor": "#333842",
+        },
+        yaxis={
+            "title": {"text": "Eixo Y (m)", "font": {"color": "#E0E0E0"}},
+            "range": y_range,
+            "scaleanchor": "x",
+            "scaleratio": 1,
+            "showgrid": True,
+            "gridcolor": "#333842",
+        },
+        legend={
+            "orientation": "h",
+            "yanchor": "top",
+            "y": -0.22,
+            "xanchor": "center",
+            "x": 0.5,
+            "font": {"color": "#FFFFFF", "size": 10},
+            "bgcolor": "rgba(0,0,0,0.5)",
+        },
+        margin={"l": 35, "r": 35, "t": 55, "b": 105},
+        height=540,
+    )
+    return fig
+
+
 def main() -> None:
     """Renderiza a interface universal do Dimensionador de SPDA no Streamlit."""
     _inicializar_estado_sessao()
@@ -477,7 +772,48 @@ def main() -> None:
             help="Aplica o item 5.3.5 da ABNT NBR 5419-3 com ensaio de continuidade ≤ 0,2 Ω.",
         )
 
+        with st.expander("🌍 Solo e Malha de Aterramento (NBR 5419-3)", expanded=True):
+            rho_solo = st.number_input(
+                "Resistividade do solo ρ (Ω·m)",
+                min_value=10.0,
+                max_value=3000.0,
+                step=25.0,
+                format="%.0f",
+                key="rho_input",
+                help="Define o comprimento mínimo l1 pela Figura 3 da ABNT NBR 5419-3.",
+            )
+            arranjo_aterramento = st.selectbox(
+                "Arranjo de aterramento (Seção 5.4)",
+                options=list(OPCOES_ARRANJO_ATERRAMENTO.keys()),
+                format_func=lambda k: OPCOES_ARRANJO_ATERRAMENTO[k],
+                key="arranjo_aterramento_input",
+            )
+            prof_enterramento = st.number_input(
+                "Profundidade de enterramento (m)",
+                min_value=0.50,
+                max_value=2.00,
+                step=0.10,
+                format="%.2f",
+                key="profundidade_input",
+            )
+            comp_haste = st.selectbox(
+                "Comprimento padrão da haste vertical (m)",
+                options=[2.40, 3.00],
+                key="haste_len_input",
+            )
+
         with st.expander("⚙️ Fatores de Risco NBR 5419-2 (Tipologia)", expanded=False):
+            cd_chave = st.selectbox(
+                "Localização da estrutura (Cd - Tab. A.1)",
+                options=list(FATORES_CD.keys()),
+                key="cd_input",
+            )
+            pta_chave = st.selectbox(
+                "Proteção toque/passo (Pta - Tab. B.1)",
+                options=list(FATORES_PTA.keys()),
+                format_func=lambda k: FATORES_PTA[k]["rotulo"],
+                key="pta_input",
+            )
             rf = st.number_input(
                 "Risco de incêndio (rf)",
                 min_value=0.0001,
@@ -517,12 +853,17 @@ def main() -> None:
     # =========================================================================
     # PIPELINE DE CÁLCULO UNIVERSAL (NBR 5419-2 -> NBR 5419-3)
     # =========================================================================
+    cd_valor = float(FATORES_CD[cd_chave])
+    pta_valor = float(FATORES_PTA[pta_chave]["valor"])
+
     resultado_r1 = calcular_risco_r1(
         L=L,
         W=W,
         H=H,
         Ng=Ng,
+        Cd=cd_valor,
         tipologia=tipologia,
+        pta=pta_valor,
         rf=rf,
         rp=rp,
         lf=lf,
@@ -550,6 +891,11 @@ def main() -> None:
         h_caixa_dagua=h_caixa,
         usa_descidas_naturais=usa_descidas_naturais,
         tipologia=tipologia,
+        resistividade_solo_ohm_m=rho_solo,
+        arranjo_aterramento=arranjo_aterramento,
+        profundidade_enterramento_m=prof_enterramento,
+        comprimento_haste_m=comp_haste,
+        medida_toque_passo=pta_chave,
     )
 
     avaliacao_captacao = projeto_fisico.avaliar_captacao()
@@ -557,6 +903,7 @@ def main() -> None:
     descidas = projeto_fisico.dimensionar_descidas()
     lateral = projeto_fisico.dimensionar_protecao_lateral_e_aneis()
     aterramento = projeto_fisico.dimensionar_aterramento()
+    seguranca = projeto_fisico.dimensionar_distancia_seguranca()
 
     # Prepara o Memorial .docx em memória (BytesIO) adaptado à tipologia atual
     dados_gerais = {
@@ -568,7 +915,7 @@ def main() -> None:
         "H": H,
         "h_caixa_dagua": h_caixa,
         "Ng": Ng,
-        "Cd": 1.0,
+        "Cd": cd_valor,
     }
     buffer_docx = io.BytesIO()
     gerar_memorial_docx(
@@ -674,13 +1021,20 @@ def main() -> None:
         st.table(linhas_comparativas)
 
     # =========================================================================
-    # GRÁFICO 2D INTERATIVO (DARK MODE) E SÍNTESE EXECUTIVA
+    # GRÁFICOS 2D INTERATIVOS (COBERTURA + ATERRAMENTO) E SÍNTESE EXECUTIVA
     # =========================================================================
     col_grafico, col_resumo = st.columns([2.2, 1.1], gap="large")
 
     with col_grafico:
-        figura_planta = construir_grafico_cobertura(projeto_fisico, captacao, descidas)
-        st.plotly_chart(figura_planta, width="stretch", theme=None)
+        aba_cob, aba_aterr = st.tabs(
+            ["🏠 Planta de Cobertura (Captação + Descidas)", "🌍 Malha de Aterramento & Subsolo"]
+        )
+        with aba_cob:
+            figura_planta = construir_grafico_cobertura(projeto_fisico, captacao, descidas)
+            st.plotly_chart(figura_planta, width="stretch", theme=None)
+        with aba_aterr:
+            figura_aterr = construir_grafico_aterramento(projeto_fisico, descidas, aterramento)
+            st.plotly_chart(figura_aterr, width="stretch", theme=None)
 
     with col_resumo:
         st.subheader("📐 Síntese Executiva")
@@ -698,8 +1052,10 @@ def main() -> None:
             f"(máx. `{malha_max[0]:.0f}×{malha_max[1]:.0f} m` | `{captacao['metragem_estimada_laje_principal_m']:.1f} m` lineares)\n"
             f"- **Condutores Captores:** {captacao['condutor_recomendado']}\n"
             f"- **Aterramento:** `{aterramento['configuracao']}`\n"
-            f"- **Fatores NBR 5419-2 Aplicados:** `rf={rf:.3g}` | `rp={rp:.2f}` | `Lf={lf:.3g}` | "
-            f"`hz={resultado_r1.fatores_utilizados['hz']:.1f}`"
+            f"- **Distância de Segurança ($s$):** `ar ≥ {seguranca['s_ar_m']:.2f} m` | "
+            f"`concreto/alv ≥ {seguranca['s_concreto_alvenaria_m']:.2f} m`\n"
+            f"- **Fatores NBR 5419-2 Aplicados:** `Cd={cd_valor:.2f}` | `Pta={pta_valor:.2g}` | "
+            f"`rf={rf:.3g}` | `rp={rp:.2f}` | `Lf={lf:.3g}`"
         )
 
         st.markdown("##### Decomposição do Risco $R_1$ (NBR 5419-2)")
@@ -763,6 +1119,36 @@ def main() -> None:
 
         st.info(f"**Diretriz de Cobertura:** {captacao['malha_reservatorio']}", icon="🏠")
         st.info(f"**Diretriz de Descidas:** {descidas['especificacao']}", icon="⚡")
+        st.info(f"**Malha de Aterramento (Seção 5.4):** {aterramento['especificacao']}", icon="🌍")
+        st.info(f"**Distância de Segurança (Seção 6.3):** {seguranca['observacao']}", icon="📏")
+
+    with st.container(border=True):
+        st.subheader("🌍 Memória Executiva da Malha de Aterramento e Distância de Segurança")
+        a1, a2, a3, a4 = st.columns(4)
+        a1.metric(
+            "Comprimento Mínimo l1 (Fig. 3)",
+            f"{aterramento['l1_minimo_m']:.2f} m",
+            delta=f"ρ = {aterramento['resistividade_solo_ohm_m']:.0f} Ω·m",
+            delta_color="off",
+        )
+        a2.metric(
+            "Raio Equivalente (re)",
+            f"{aterramento['raio_equivalente_re_m']:.2f} m",
+            delta="ATENDE (re ≥ l1)" if aterramento["atende_l1"] else "REFORÇAR COM HASTES",
+            delta_color="normal" if aterramento["atende_l1"] else "inverse",
+        )
+        a3.metric(
+            "Hastes / Caixas Inspeção",
+            f"{aterramento['qtd_hastes_complementares']} hastes / {aterramento['caixas_inspecao']} CIs",
+            delta=f"Hastes × {aterramento['comprimento_haste_m']:.2f} m",
+            delta_color="off",
+        )
+        a4.metric(
+            "Resistência Estimada / Dist. s",
+            f"~{aterramento['resistencia_estimada_ohm']:.2f} Ω",
+            delta=f"s_ar ≥ {seguranca['s_ar_m']:.2f} m",
+            delta_color="off",
+        )
 
     with st.expander("📋 Visualizar Texto Completo do Relatório Técnico (NBR 5419-3)"):
         st.code(projeto_fisico.relatorio_tecnico(), language="text")

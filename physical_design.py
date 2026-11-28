@@ -15,6 +15,19 @@ import math
 import sys
 from typing import Any
 
+from blueprint_data import (
+    AREA_COBERTURA_REAL_M2,
+    AREA_SUBSOLO_REAL_M2,
+    ENVELOPE_COBERTURA_M,
+    PERIMETRO_COBERTURA_REAL_M,
+    PERIMETRO_SUBSOLO_REAL_M,
+    POLIGONO_COBERTURA_M,
+    POLIGONO_SUBSOLO_M,
+    POLIGONO_TERRENO_M,
+    expandir_poligono_externo,
+    gerar_malha_no_poligono,
+    selecionar_descidas_em_pilares_reais,
+)
 from risk_engine import (
     PERFIS_TIPOLOGIA,
     RISCO_TOLERAVEL_R1,
@@ -55,11 +68,54 @@ ALTURA_LIMITE_RESIDENCIA_BAIXA_M: float = 10.0
 
 # Mapeamento do tipo de cobertura padrão a partir da tipologia da edificação
 TIPO_COBERTURA_POR_TIPOLOGIA: dict[str, str] = {
+    TipologiaEdificacao.EDIFICIO_REAL_LOCAL.value: "plana",
     TipologiaEdificacao.EDIFICIO_VERTICAL.value: "plana",
     TipologiaEdificacao.ESTRUTURA_ESPECIAL.value: "plana",
     TipologiaEdificacao.GALPAO_INDUSTRIAL.value: "metalica",
     TipologiaEdificacao.RESIDENCIA_UNIFAMILIAR.value: "ceramica",
 }
+
+# ABNT NBR 5419-3, Tabela 10 - Coeficiente ki por Nível de Proteção (distância de segurança s)
+COEFICIENTE_KI_SEGURANCA: dict[str, float] = {
+    "I": 0.08,
+    "II": 0.06,
+    "III": 0.04,
+    "IV": 0.04,
+}
+
+# ABNT NBR 5419-3, Tabela 11 - Coeficiente km do material isolante
+COEFICIENTE_KM_SEGURANCA: dict[str, float] = {
+    "ar": 1.0,
+    "concreto_alvenaria": 0.5,
+}
+
+# Opções de arranjo de aterramento (ABNT NBR 5419-3, Seção 5.4)
+OPCOES_ARRANJO_ATERRAMENTO: dict[str, str] = {
+    "auto": "Automático pela tipologia (Tipo B)",
+    "tipo_b_fundacao": "Tipo B — Eletrodo natural nas fundações de concreto armado",
+    "tipo_b_anel": "Tipo B — Anel externo enterrado em cobre nu ≥ 50 mm²",
+    "tipo_a_radial": "Tipo A — Hastes verticais / radiais individuais por descida",
+}
+
+
+def calcular_comprimento_minimo_l1_nbr5419(
+    nivel: str,
+    resistividade_ohm_m: float,
+) -> float:
+    """Calcula o comprimento mínimo l1 (m) pela Figura 3 da ABNT NBR 5419-3."""
+    if resistividade_ohm_m <= 0:
+        raise ValueError("A resistividade do solo deve ser maior que zero.")
+    nivel_limpo = nivel.strip().upper()
+    if nivel_limpo in {"III", "IV"}:
+        return 5.0
+    if resistividade_ohm_m <= 500.0:
+        return 5.0
+    rho_lim = min(resistividade_ohm_m, 3000.0)
+    if nivel_limpo == "II":
+        return 5.0 + 0.01 * (rho_lim - 500.0)
+    if nivel_limpo == "I":
+        return 5.0 + 0.03 * (rho_lim - 500.0)
+    raise ValueError(f"Nível de proteção inválido: {nivel!r}.")
 
 # Pontos de referência (altura m -> ângulo graus) da Figura 2 da ABNT NBR 5419-3 até H = R
 _CURVA_ANGULO_PROTECAO: dict[str, list[tuple[float, float]]] = {
@@ -380,19 +436,14 @@ class SpdaPhysicalDesign:
         H: float,
         h_caixa_dagua: float = 3.8,
         usa_descidas_naturais: bool | None = None,
-        tipologia: str | TipologiaEdificacao = TipologiaEdificacao.EDIFICIO_VERTICAL,
+        tipologia: str | TipologiaEdificacao = TipologiaEdificacao.EDIFICIO_REAL_LOCAL,
+        resistividade_solo_ohm_m: float = 150.0,
+        arranjo_aterramento: str = "auto",
+        profundidade_enterramento_m: float = 0.50,
+        comprimento_haste_m: float = 2.40,
+        medida_toque_passo: str = "nenhuma",
     ) -> None:
-        """Inicializa os parâmetros geométricos, construtivos e tipológicos do SPDA.
-
-        Args:
-            nivel_protecao: Nível de Proteção ('I', 'II', 'III' ou 'IV').
-            L: Comprimento da edificação em metros.
-            W: Largura da edificação em metros.
-            H: Altura da cobertura principal / beiral em metros.
-            h_caixa_dagua: Altura adicional do volume superior / cumeeira / reservatório em m.
-            usa_descidas_naturais: Se None, adota a premissa normativa padrão da tipologia.
-            tipologia: Tipologia da edificação conforme `TipologiaEdificacao`.
-        """
+        """Inicializa os parâmetros geométricos, construtivos e tipológicos do SPDA."""
         nivel_limpo = nivel_protecao.strip().upper()
         if nivel_limpo not in DIMENSOES_MALHA_M:
             raise ValueError(
@@ -403,6 +454,15 @@ class SpdaPhysicalDesign:
             raise ValueError("As dimensões L, W e H devem ser maiores que zero.")
         if h_caixa_dagua < 0:
             raise ValueError("A altura h_caixa_dagua não pode ser negativa.")
+        if resistividade_solo_ohm_m <= 0:
+            raise ValueError("A resistividade do solo deve ser maior que zero.")
+        if profundidade_enterramento_m <= 0 or comprimento_haste_m <= 0:
+            raise ValueError("Profundidade de enterramento e comprimento da haste devem ser > 0.")
+        if arranjo_aterramento not in OPCOES_ARRANJO_ATERRAMENTO:
+            raise ValueError(
+                f"Arranjo de aterramento inválido: {arranjo_aterramento!r}. "
+                f"Use um de: {list(OPCOES_ARRANJO_ATERRAMENTO)}"
+            )
 
         self.tipologia: str = normalizar_nome_tipologia(tipologia)
         self.perfil_tipologia: dict[str, Any] = PERFIS_TIPOLOGIA[self.tipologia]
@@ -418,8 +478,23 @@ class SpdaPhysicalDesign:
         self.H: float = float(H)
         self.h_caixa_dagua: float = float(h_caixa_dagua)
         self.usa_descidas_naturais: bool = descidas_nat
+        self.resistividade_solo_ohm_m: float = float(resistividade_solo_ohm_m)
+        self.arranjo_aterramento: str = arranjo_aterramento
+        self.profundidade_enterramento_m: float = float(profundidade_enterramento_m)
+        self.comprimento_haste_m: float = float(comprimento_haste_m)
+        self.medida_toque_passo: str = medida_toque_passo
 
-        self.perimetro: float = 2.0 * (self.L + self.W)
+        self.usa_plantas_locais: bool = bool(
+            self.perfil_tipologia.get("usa_plantas_locais", False)
+            and abs(self.L - ENVELOPE_COBERTURA_M[0]) < 0.25
+            and abs(self.W - ENVELOPE_COBERTURA_M[1]) < 0.25
+        )
+        if self.usa_plantas_locais:
+            self.perimetro: float = PERIMETRO_COBERTURA_REAL_M
+            self.area_planta: float = AREA_COBERTURA_REAL_M2
+        else:
+            self.perimetro = 2.0 * (self.L + self.W)
+            self.area_planta = self.L * self.W
         self.h_total: float = self.H + self.h_caixa_dagua
 
     @classmethod
@@ -557,7 +632,45 @@ class SpdaPhysicalDesign:
                 "malha_reservatorio": especificacao_galpao,
             }
 
-        # CASO 3: Edifício Vertical / Estrutura Especial / Residência com H > 10 m -> Malhas (Faraday)
+        # CASO 3: Projeto Real (Plantas local/) -> Malha recortada no polígono + núcleo elevado
+        if self.usa_plantas_locais:
+            malha_poli = gerar_malha_no_poligono(
+                POLIGONO_COBERTURA_M, malha_max_l, malha_max_w
+            )
+            mod_x, mod_y = malha_poli["modulos_LxW"]
+            dx_p, dy_p = malha_poli["dimensao_projetada_malha_m"]
+            especificacao_local = (
+                f"Nas alas em telha de fibrocimento/amianto (inclinação 10%, material não condutor), "
+                f"a telha NÃO pode atuar como captor natural: instalar condutores captores dedicados "
+                f"sobre suportes isolantes/espaçadores (cumeeiras, espigões, beirais e calhas a 2%) "
+                f"formando malha ≤ {malha_max_l:.0f} × {malha_max_w:.0f} m (Nível {self.nivel_protecao}). "
+                f"No núcleo elevado (Casa de Máquinas 9,60 m², Platô do reservatório, Escada 12,00 m² "
+                f"e Área Disponível 8,82 m², cota +{self.h_total:.2f} m), executar anel captor "
+                f"periférico interligado por no mínimo 2 descidas à malha principal e equipotencializado "
+                f"à Área de Escape descoberta (49,45 m²), guarda-corpos e calhas metálicas."
+            )
+            return {
+                "tipo_captacao_codigo": "malha_faraday",
+                "metodo": (
+                    "Método Misto — Gaiola de Faraday no Polígono Real + Núcleo Elevado "
+                    "(ABNT NBR 5419-3, Tabela 2)"
+                ),
+                "angulo_protecao_graus": None,
+                "dimensao_maxima_malha_m": (malha_max_l, malha_max_w),
+                "dimensao_projetada_malha_m": (dx_p, dy_p),
+                "modulos_LxW": (mod_x, mod_y),
+                "condutores_longitudinais": mod_y + 1,
+                "condutores_transversais": mod_x + 1,
+                "metragem_estimada_laje_principal_m": malha_poli["metragem_total_m"],
+                "segmentos_poligono": malha_poli["segmentos"],
+                "condutor_recomendado": (
+                    "Cabo de cobre nu ≥ 35 mm² (sobre telha fibrocimento e platibandas) e/ou "
+                    "barra chata de alumínio ≥ 70 mm² (25×3 mm) nas lajes/platô (NBR 5419-3, Tabela 6)."
+                ),
+                "malha_reservatorio": especificacao_local,
+            }
+
+        # CASO 4: Edifício Vertical / Estrutura Especial / Residência com H > 10 m -> Malhas (Faraday)
         possui_volume_superior = self.h_caixa_dagua > 0
         especificacao_reservatorio = (
             f"Prever malha captora periférica independente na cobertura da casa de máquinas/"
@@ -621,6 +734,12 @@ class SpdaPhysicalDesign:
                 "2,50 m acima do nível do piso acabado."
             )
 
+        pontos_descidas_reais = (
+            selecionar_descidas_em_pilares_reais(num_descidas, self.usa_descidas_naturais)
+            if self.usa_plantas_locais
+            else None
+        )
+
         return {
             "perimetro_m": self.perimetro,
             "espacamento_normativo_m": espacamento_normativo,
@@ -628,6 +747,7 @@ class SpdaPhysicalDesign:
             "numero_minimo_descidas": num_descidas,
             "espacamento_medio_efetivo_m": espacamento_medio_efetivo,
             "usa_descidas_naturais": self.usa_descidas_naturais,
+            "pontos_descidas": pontos_descidas_reais,
             "especificacao": especificacao_construtiva,
         }
 
@@ -682,32 +802,225 @@ class SpdaPhysicalDesign:
             "recomendacao": recomendacao,
         }
 
-    def dimensionar_aterramento(self) -> dict[str, Any]:
-        """Especifica o Subsistema de Aterramento conforme tipologia e ABNT NBR 5419-3 (Seção 5.4)."""
+    def _resolver_arranjo_aterramento(self) -> str:
+        """Define o arranjo efetivo de aterramento conforme tipologia e opção selecionada."""
+        if self.arranjo_aterramento != "auto":
+            return self.arranjo_aterramento
         eh_residencia = self.tipologia == TipologiaEdificacao.RESIDENCIA_UNIFAMILIAR.value
-
         if eh_residencia and not self.usa_descidas_naturais:
-            return {
-                "configuracao": "Eletrodo de aterramento Tipo B (anel externo enterrado ou fundação)",
-                "eletrodo_natural": False,
-                "especificacao": (
-                    "Executar eletrodo de aterramento Tipo B em anel fechado de cabo de cobre nu "
-                    "seção mínima 50 mm² enterrado a no mínimo 0,50 m de profundidade e afastado "
-                    "cerca de 1,00 m das paredes externas (complementado por hastes cobreadas nas "
-                    "descidas), ou aproveitar as armaduras das vigas baldrame se comprovadamente "
-                    "contínuas (≤ 0,2 Ohm), interligando ao BEP e aos DPS do QDC."
-                ),
-            }
+            return "tipo_b_anel"
+        return "tipo_b_fundacao"
+
+    def dimensionar_aterramento(self) -> dict[str, Any]:
+        """Dimensiona quantitativamente o Subsistema de Aterramento (ABNT NBR 5419-3, Seção 5.4)."""
+        arranjo = self._resolver_arranjo_aterramento()
+        rho = self.resistividade_solo_ohm_m
+        prof = self.profundidade_enterramento_m
+        l_haste = self.comprimento_haste_m
+        l1_min = calcular_comprimento_minimo_l1_nbr5419(self.nivel_protecao, rho)
+
+        descidas_info = self.dimensionar_descidas()
+        n_descidas = descidas_info["numero_minimo_descidas"]
+
+        # Área e perímetro efetivos da malha de aterramento
+        if arranjo == "tipo_b_fundacao":
+            if self.usa_plantas_locais:
+                area_malha = AREA_SUBSOLO_REAL_M2
+                perim_malha = PERIMETRO_SUBSOLO_REAL_M
+                poligono_anel = POLIGONO_SUBSOLO_M
+                detalhe_local = (
+                    " (aproveitando integralmente as armaduras das fundações e vigas baldrame "
+                    "do Subsolo — 30,75 × 31,30 m — com interligação direta ao BEP e à sala do "
+                    "Grupo Gerador)"
+                )
+            else:
+                area_malha = self.area_planta
+                perim_malha = self.perimetro
+                poligono_anel = [(0.0, 0.0), (self.L, 0.0), (self.L, self.W), (0.0, self.W)]
+                detalhe_local = ""
+            eletrodo_natural = True
+            config_titulo = "Eletrodo de aterramento Tipo B (malha natural nas fundações)"
+            condutor_malha = (
+                "Armaduras interligadas de blocos/sapatas/baldrames (continuidade ≤ 0,2 Ω) "
+                "e rabichos de interligação em barra aço galv. Ø 10 mm ou cobre nu ≥ 50 mm²"
+            )
+        elif arranjo == "tipo_b_anel":
+            afastamento = 1.0
+            if self.usa_plantas_locais:
+                poligono_anel = expandir_poligono_externo(POLIGONO_SUBSOLO_M, afastamento)
+                perim_malha = PERIMETRO_SUBSOLO_REAL_M + 8.0 * afastamento
+                area_malha = AREA_SUBSOLO_REAL_M2 + PERIMETRO_SUBSOLO_REAL_M * afastamento
+                detalhe_local = " (contornando o perímetro do Subsolo a 1,0 m dentro do lote)"
+            else:
+                l_ext = self.L + 2.0 * afastamento
+                w_ext = self.W + 2.0 * afastamento
+                poligono_anel = [(0.0, 0.0), (l_ext, 0.0), (l_ext, w_ext), (0.0, w_ext)]
+                perim_malha = 2.0 * (l_ext + w_ext)
+                area_malha = l_ext * w_ext
+                detalhe_local = ""
+            eletrodo_natural = False
+            config_titulo = "Eletrodo de aterramento Tipo B (anel externo enterrado)"
+            condutor_malha = (
+                f"Cabo de cobre nu ≥ 50 mm² (Tabela 7 da NBR 5419-3) enterrado a {prof:.2f} m "
+                "de profundidade e afastado 1,00 m das paredes externas"
+            )
+        else:  # tipo_a_radial
+            area_malha = self.area_planta
+            perim_malha = 0.0
+            poligono_anel = (
+                POLIGONO_SUBSOLO_M
+                if self.usa_plantas_locais
+                else [(0.0, 0.0), (self.L, 0.0), (self.L, self.W), (0.0, self.W)]
+            )
+            eletrodo_natural = False
+            config_titulo = "Eletrodo de aterramento Tipo A (eletrodos horizontais/verticais por descida)"
+            condutor_malha = (
+                "Cabo de cobre nu ≥ 50 mm² em valas radiais + hastes cobreadas "
+                f"Ø 5/8\" (14,3 mm) × {l_haste:.2f} m por descida (espaçamento ≥ {l_haste:.2f} m)"
+            )
+            detalhe_local = ""
+
+        # Raio equivalente (item 5.4.2) e verificação frente a l1 (Figura 3)
+        re_m = math.sqrt(area_malha / math.pi) if area_malha > 0 else 0.0
+
+        if arranjo in {"tipo_b_fundacao", "tipo_b_anel"}:
+            atende_l1 = re_m >= l1_min
+            deficit_m = max(0.0, l1_min - re_m)
+            # Item 5.4.2.2: se re < l1, complementar com lr = l1 - re (horizontal) ou lv = (l1 - re)/2 (vertical)
+            comp_horiz_compl_m = deficit_m
+            comp_vert_compl_m = 0.5 * deficit_m
+            qtd_hastes_normativas = math.ceil(comp_vert_compl_m / l_haste) if deficit_m > 0 else 0
+            # Recomenda-se no mínimo 4 hastes de reforço/medição nos vértices se não for puramente fundação,
+            # ou ao menos pontos de inspeção nas descidas
+            qtd_hastes_total = (
+                max(4, qtd_hastes_normativas) if arranjo == "tipo_b_anel" else qtd_hastes_normativas
+            )
+            metragem_cabo_enterrado_m = (
+                perim_malha + comp_horiz_compl_m if not eletrodo_natural else 4.0 * n_descidas
+            )
+        else:
+            # Tipo A: cada descida deve ter comprimento >= l1 (horizontal) ou 0,5*l1 (vertical), mín. 2 descidas
+            atende_l1 = False  # Tipo A verifica comprimento individual por eletrodo
+            comp_horiz_por_descida = l1_min
+            comp_vert_por_descida = 0.5 * l1_min
+            hastes_por_descida = max(1, math.ceil(comp_vert_por_descida / l_haste))
+            qtd_hastes_total = hastes_por_descida * n_descidas
+            comp_horiz_compl_m = comp_horiz_por_descida * n_descidas
+            comp_vert_compl_m = comp_vert_por_descida * n_descidas
+            metragem_cabo_enterrado_m = comp_horiz_compl_m
+            atende_l1 = True  # atendido pelo dimensionamento explícito por descida
+
+        # Estimativa analítica orientativa de resistência de aterramento (Dwight/Malha)
+        # Malha/anel equivalente: R_malha ≈ rho / (4 * r_e) + rho / L_total
+        l_total_efetivo = max(1.0, perim_malha + qtd_hastes_total * l_haste + comp_horiz_compl_m)
+        if arranjo in {"tipo_b_fundacao", "tipo_b_anel"}:
+            r_estimada_ohm = (rho / (4.0 * max(0.5, re_m))) + (rho / l_total_efetivo)
+        else:
+            # Conjunto de hastes verticais em paralelo com fator de interferência simplificado
+            r_1_haste = (rho / (2.0 * math.pi * l_haste)) * math.log((4.0 * l_haste) / 0.0143)
+            r_estimada_ohm = (r_1_haste / max(1, qtd_hastes_total)) * 1.35
+
+        caixas_inspecao = n_descidas
+        aviso_toque_passo = (
+            "Aplicar camada superficial isolante (brita/asfalto/PVC ≥ 5 mm) ou restrição física "
+            "junto às descidas externas no pavimento térreo (NBR 5419-3, Seção 8)."
+            if not self.usa_descidas_naturais
+            else "Descidas embutidas nas armaduras estruturais minimizam risco de tensão de toque; "
+            "manter caixas de equalização no térreo e BEP interligado."
+        )
+
+        if arranjo == "tipo_b_fundacao":
+            especificacao = (
+                f"Eletrodo natural Tipo B pelas armaduras das fundações{detalhe_local}, "
+                f"cobrindo área de {area_malha:.1f} m² (perímetro {perim_malha:.1f} m). "
+                f"Para ρ = {rho:.0f} Ω·m (Nível {self.nivel_protecao}), a Figura 3 exige l1 = {l1_min:.1f} m; "
+                f"o raio equivalente obtido é re = {re_m:.2f} m "
+                f"({'ATENDE re ≥ l1' if re_m >= l1_min else f'COMPLEMENTAR com {qtd_hastes_total} hastes × {l_haste:.2f} m'}). "
+                f"Prever {caixas_inspecao} caixas de inspeção/equalização no térreo/subsolo interligadas ao BEP "
+                f"e ensaio de continuidade ≤ 0,2 Ω."
+            )
+        elif arranjo == "tipo_b_anel":
+            especificacao = (
+                f"Anel fechado Tipo B em cabo de cobre nu ≥ 50 mm² ({metragem_cabo_enterrado_m:.1f} m){detalhe_local}, "
+                f"enterrado a {prof:.2f} m de profundidade (área {area_malha:.1f} m², re = {re_m:.2f} m vs. "
+                f"l1 = {l1_min:.1f} m p/ ρ = {rho:.0f} Ω·m), complementado por {qtd_hastes_total} hastes cobreadas "
+                f"Ø 5/8\" × {l_haste:.2f} m (espaçamento ≥ {l_haste:.2f} m), conexões por solda exotérmica "
+                f"ou conectores de compressão irreversíveis, {caixas_inspecao} caixas de inspeção no solo "
+                f"e interligação ao BEP e DPS."
+            )
+        else:
+            especificacao = (
+                f"Arranjo Tipo A com {qtd_hastes_total} hastes cobreadas Ø 5/8\" × {l_haste:.2f} m "
+                f"({qtd_hastes_total // max(1, n_descidas)} por descida) e/ou {comp_horiz_compl_m:.1f} m de cabo de "
+                f"cobre nu ≥ 50 mm² enterrado a {prof:.2f} m (atendendo l1 = {l1_min:.1f} m por eletrodo "
+                f"para ρ = {rho:.0f} Ω·m), interligando todas as hastes ao BEP em anel de equipotencialização "
+                f"com {caixas_inspecao} caixas de inspeção."
+            )
 
         return {
-            "configuracao": "Eletrodo de aterramento Tipo B (em anel / malha de fundação)",
-            "eletrodo_natural": True,
-            "especificacao": (
-                "Aproveitar as armaduras de aço interligadas das fundações de concreto armado "
-                "(sapatas, blocos sobre estacas e vigas baldrame periféricas) como eletrodo "
-                "natural de aterramento Tipo B (em anel), conforme ABNT NBR 5419-3 item 5.4.4. "
-                "Garantir continuidade elétrica <= 0,2 Ohm e disponibilizar conexões para o "
-                "BEP (Barramento de Equipotencialização Principal) e DPS de entrada."
+            "arranjo_codigo": arranjo,
+            "configuracao": config_titulo,
+            "eletrodo_natural": eletrodo_natural,
+            "resistividade_solo_ohm_m": rho,
+            "profundidade_m": prof,
+            "l1_minimo_m": l1_min,
+            "area_malha_m2": area_malha,
+            "perimetro_malha_m": perim_malha,
+            "raio_equivalente_re_m": re_m,
+            "atende_l1": re_m >= l1_min if arranjo != "tipo_a_radial" else True,
+            "qtd_hastes_complementares": qtd_hastes_total,
+            "comprimento_haste_m": l_haste,
+            "metragem_cabo_enterrado_m": metragem_cabo_enterrado_m,
+            "caixas_inspecao": caixas_inspecao,
+            "resistencia_estimada_ohm": r_estimada_ohm,
+            "condutor_especificado": condutor_malha,
+            "poligono_anel": poligono_anel,
+            "aviso_toque_passo": aviso_toque_passo,
+            "especificacao": especificacao,
+        }
+
+    def dimensionar_distancia_seguranca(
+        self,
+        comprimento_l_m: float | None = None,
+    ) -> dict[str, Any]:
+        """Calcula a distância de segurança s (ABNT NBR 5419-3, Seção 6.3): s = (ki * kc / km) * l."""
+        descidas = self.dimensionar_descidas()
+        n = descidas["numero_minimo_descidas"]
+        ki = COEFICIENTE_KI_SEGURANCA[self.nivel_protecao]
+
+        # Coeficiente kc de divisão de corrente (NBR 5419-3, Anexo C):
+        # Para n >= 4 em arranjo espacial/anel Tipo B, kc ≈ 1/(2n) + 0,1 + 0,2*(c/h) (conservador 0,1 + 1/n, máx 1,0)
+        if n <= 1:
+            kc = 1.0
+        elif n == 2:
+            kc = 0.66
+        else:
+            kc = min(1.0, round(0.1 + (1.0 / n), 4))
+
+        # Comprimento l até o ponto de equipotencialização mais próximo:
+        # Sem anel intermediário: l ≈ H; com anel de cintamento a cada 20 m: l_anel ≈ min(H, 20 m)
+        if comprimento_l_m is not None:
+            l_ref = float(comprimento_l_m)
+        elif self.H > ALTURA_LIMITE_LATERAL_M:
+            l_ref = PASSO_ANEIS_CINTAMENTO_M
+        else:
+            l_ref = self.h_total
+
+        s_ar_m = (ki * kc / COEFICIENTE_KM_SEGURANCA["ar"]) * l_ref
+        s_solido_m = (ki * kc / COEFICIENTE_KM_SEGURANCA["concreto_alvenaria"]) * l_ref
+
+        return {
+            "ki": ki,
+            "kc": kc,
+            "l_referencia_m": l_ref,
+            "s_ar_m": s_ar_m,
+            "s_concreto_alvenaria_m": s_solido_m,
+            "observacao": (
+                f"Considerando Nível {self.nivel_protecao} (ki={ki:.2f}), {n} descidas (kc={kc:.2f}) "
+                f"e comprimento crítico l = {l_ref:.1f} m até o anel de equipotencialização mais próximo: "
+                f"manter afastamento mínimo s ≥ {s_ar_m:.2f} m no ar (ou ≥ {s_solido_m:.2f} m em "
+                "alvenaria/concreto) de massas metálicas não equipotencializadas; caso contrário, "
+                "realizar equipotencialização direta ao SPDA."
             ),
         }
 
@@ -734,6 +1047,7 @@ class SpdaPhysicalDesign:
         descidas = self.dimensionar_descidas()
         lateral = self.dimensionar_protecao_lateral_e_aneis()
         aterramento = self.dimensionar_aterramento()
+        seguranca = self.dimensionar_distancia_seguranca()
 
         malha_max = captacao["dimensao_maxima_malha_m"]
         malha_proj = captacao["dimensao_projetada_malha_m"]
@@ -794,8 +1108,17 @@ class SpdaPhysicalDesign:
         linhas.extend(
             [
                 "",
-                "5. SUBSISTEMA DE ATERRAMENTO E EQUIPOTENCIALIZAÇÃO",
+                "5. DISTÂNCIA DE SEGURANÇA CONTRA CENTELHAMENTO (NBR 5419-3, SEÇÃO 6.3)",
+                f"   - Parâmetros (Nível {self.nivel_protecao})         : ki={seguranca['ki']:.2f} | kc={seguranca['kc']:.2f} | l={seguranca['l_referencia_m']:.1f} m",
+                f"   - Afastamento mínimo (ar / sólido): s_ar = {seguranca['s_ar_m']:.2f} m | s_concreto/alv = {seguranca['s_concreto_alvenaria_m']:.2f} m",
+                f"   - Diretriz                        : {seguranca['observacao']}",
+                "",
+                "6. SUBSISTEMA DE ATERRAMENTO E EQUIPOTENCIALIZAÇÃO (NBR 5419-3, SEÇÃO 5.4)",
                 f"   - Arranjo normativo               : {aterramento['configuracao']}",
+                f"   - Resistividade do solo (ρ)       : {aterramento['resistividade_solo_ohm_m']:.0f} Ω·m | Profundidade: {aterramento['profundidade_m']:.2f} m",
+                f"   - Verificação Figura 3 (re vs l1) : re = {aterramento['raio_equivalente_re_m']:.2f} m vs. l1_min = {aterramento['l1_minimo_m']:.2f} m ({'ATENDE' if aterramento['atende_l1'] else 'REFORÇAR'})",
+                f"   - Hastes verticais / Caixas insp. : {aterramento['qtd_hastes_complementares']} hastes × {aterramento['comprimento_haste_m']:.2f} m | {aterramento['caixas_inspecao']} caixas de inspeção",
+                f"   - Resistência estimada (orientat.): ~{aterramento['resistencia_estimada_ohm']:.2f} Ω (sujeito a medição de estratificação do solo)",
                 f"   - Diretriz executiva              : {aterramento['especificacao']}",
                 "=" * 76,
             ]

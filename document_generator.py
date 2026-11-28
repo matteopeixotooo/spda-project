@@ -62,6 +62,7 @@ from physical_design import SpdaPhysicalDesign, avaliar_metodos_captacao  # noqa
 from risk_engine import (  # noqa: E402
     RISCO_TOLERAVEL_R1,
     ResultadoR1,
+    TipologiaEdificacao,
     calcular_risco_r1,
     determinar_nivel_protecao,
 )
@@ -337,12 +338,15 @@ def _normalizar_entradas(
             "h_caixa_dagua": diretrizes_fisicas.h_caixa_dagua,
             "h_total": diretrizes_fisicas.h_total,
             "perimetro": diretrizes_fisicas.perimetro,
+            "area_planta": diretrizes_fisicas.area_planta,
+            "usa_plantas_locais": diretrizes_fisicas.usa_plantas_locais,
             "usa_descidas_naturais": diretrizes_fisicas.usa_descidas_naturais,
             "avaliacao_captacao": diretrizes_fisicas.avaliar_captacao(),
             "captacao": diretrizes_fisicas.dimensionar_captacao(),
             "descidas": diretrizes_fisicas.dimensionar_descidas(),
             "lateral": diretrizes_fisicas.dimensionar_protecao_lateral_e_aneis(),
             "aterramento": diretrizes_fisicas.dimensionar_aterramento(),
+            "seguranca": diretrizes_fisicas.dimensionar_distancia_seguranca(),
         }
     elif isinstance(diretrizes_fisicas, dict):
         fisico = dict(diretrizes_fisicas)
@@ -769,21 +773,79 @@ def gerar_memorial_docx(
             lateral["recomendacao"],
         )
 
+    if descidas.get("pontos_descidas"):
+        lista_pilares = ", ".join(p["rotulo"] for p in descidas["pontos_descidas"])
+        _adicionar_item_lista(
+            doc,
+            "Prumadas alocadas nos pilares reais das pranchas (local/): ",
+            lista_pilares + ".",
+        )
+
+    seguranca = fisico.get("seguranca")
+    if seguranca:
+        _adicionar_subtitulo(
+            doc, "4.1. Distância de Segurança contra Centelhamento (NBR 5419-3, Seção 6.3)"
+        )
+        _adicionar_paragrafo_justificado(doc, seguranca["observacao"])
+        _adicionar_tabela_estilizada(
+            doc,
+            cabecalhos=["PARÂMETRO", "VALOR", "OBSERVAÇÃO NORMATIVA"],
+            linhas=[
+                ["Coeficiente do Nível (ki)", f"{seguranca['ki']:.2f}", f"Tabela 10 (Nível {nivel_adotado})"],
+                ["Fator de divisão de corrente (kc)", f"{seguranca['kc']:.2f}", f"{descidas['numero_minimo_descidas']} descidas"],
+                ["Comprimento de referência (l)", f"{seguranca['l_referencia_m']:.2f} m", "Distância ao anel/BEP mais próximo"],
+                ["Distância de segurança no ar (km = 1,0)", f"{seguranca['s_ar_m']:.2f} m", "Afastamento mínimo em ar livre"],
+                ["Distância em alvenaria/concreto (km = 0,5)", f"{seguranca['s_concreto_alvenaria_m']:.2f} m", "Afastamento através de material sólido"],
+            ],
+            larguras_cm=[6.2, 3.0, 7.3],
+        )
+
     # =========================================================================
     # SEÇÃO 5: SUBSISTEMA DE ATERRAMENTO E DPS
     # =========================================================================
     _adicionar_titulo_secao(doc, 5, "Subsistema de Aterramento e DPS (NBR 5419-3 e NBR 5419-4)")
-    _adicionar_subtitulo(doc, "5.1. Eletrodo Natural de Aterramento pelas Fundações (Tipo B)")
-    _adicionar_paragrafo_justificado(
+    _adicionar_subtitulo(doc, f"5.1. {aterramento['configuracao']} (Seção 5.4)")
+    _adicionar_paragrafo_justificado(doc, aterramento["especificacao"])
+
+    if "resistividade_solo_ohm_m" in aterramento:
+        status_l1 = (
+            "ATENDE (re ≥ l1)"
+            if aterramento["atende_l1"]
+            else f"COMPLEMENTAR (+{aterramento['qtd_hastes_complementares']} hastes)"
+        )
+        _adicionar_tabela_estilizada(
+            doc,
+            cabecalhos=["PARÂMETRO DE ATERRAMENTO (NBR 5419-3)", "DIMENSIONADO", "REFERÊNCIA / CRITÉRIO"],
+            linhas=[
+                ["Resistividade adotada do solo (ρ)", f"{aterramento['resistividade_solo_ohm_m']:.0f} Ω·m", "Ensaio Wenner em campo"],
+                ["Comprimento mínimo normativo (l1)", f"{aterramento['l1_minimo_m']:.2f} m", f"Figura 3 (Nível {nivel_adotado})"],
+                ["Área / Perímetro da malha", f"{aterramento['area_malha_m2']:.1f} m² / {aterramento['perimetro_malha_m']:.1f} m", "Subsolo / Anel perimetral"],
+                ["Raio equivalente obtido (re)", f"{aterramento['raio_equivalente_re_m']:.2f} m", status_l1],
+                ["Hastes verticais Ø 5/8\"", f"{aterramento['qtd_hastes_complementares']} un × {aterramento['comprimento_haste_m']:.2f} m", f"Espaçamento ≥ {aterramento['comprimento_haste_m']:.2f} m"],
+                ["Caixas de inspeção no solo", f"{aterramento['caixas_inspecao']} un", "1 por prumada de descida"],
+                ["Resistência preliminar estimada", f"~{aterramento['resistencia_estimada_ohm']:.2f} Ω", "Orientativa (validar na obra)"],
+            ],
+            larguras_cm=[6.0, 4.5, 6.0],
+        )
+
+    _adicionar_item_lista(
         doc,
-        "Em consonância com o item 5.4.4 da ABNT NBR 5419-3:2015, o subsistema de aterramento "
-        "será constituído pelo aproveitamento integral das armaduras de aço interligadas das "
-        "fundações em concreto armado da edificação (sapatas, blocos de coroamento, estacas e "
-        "vigas baldrame periféricas), configurando um eletrodo de aterramento natural Tipo B "
-        "(arranjo em anel/malha embutida). Todas as prumadas de descida e o Barramento de "
-        "Equipotencialização Principal (BEP) deverão ser solidariamente conectados a essa malha, "
-        "assegurando impedância reduzida de dispersão e controle das tensões de toque e passo.",
+        "Condutores e conexões enterradas: ",
+        aterramento.get("condutor_especificado", "Cabo cobre nu ≥ 50 mm² ou armadura contínua."),
     )
+    _adicionar_item_lista(
+        doc,
+        "Controle de tensão de toque e passo (Seção 8): ",
+        aterramento.get("aviso_toque_passo", "Equipotencializar junto ao BEP."),
+    )
+    if fisico.get("usa_plantas_locais"):
+        _adicionar_item_lista(
+            doc,
+            "Equipotencialização específica do Subsolo (prancha_02_Subsolo): ",
+            "Interligar ao Barramento de Equipotencialização Principal (BEP) a carcaça e neutro "
+            "do Grupo Gerador (Subsolo), tubulações de incêndio/água/gás, trilhos dos elevadores "
+            "Social e de Serviço, bem como a malha de aterramento das fundações.",
+        )
 
     _adicionar_subtitulo(
         doc, "5.2. Medidas de Proteção contra Surtos (MPS) e Coordenação de DPS (NBR 5419-4)"
@@ -898,15 +960,15 @@ def _construir_parser() -> argparse.ArgumentParser:
         "-L",
         "--comprimento",
         type=float,
-        default=24.0,
-        help="Comprimento L da edificação em metros (padrão: 24.0)",
+        default=24.95,
+        help="Comprimento L da edificação em metros (padrão: 24.95)",
     )
     parser.add_argument(
         "-W",
         "--largura",
         type=float,
-        default=18.0,
-        help="Largura W da edificação em metros (padrão: 18.0)",
+        default=19.55,
+        help="Largura W da edificação em metros (padrão: 19.55)",
     )
     parser.add_argument(
         "-H",
@@ -950,11 +1012,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         # 1. Gerenciamento de Risco (ABNT NBR 5419-2)
+        tipologia_padrao = TipologiaEdificacao.EDIFICIO_REAL_LOCAL.value
         resultado_r1 = calcular_risco_r1(
             L=args.comprimento,
             W=args.largura,
             H=args.altura,
             Ng=args.ng,
+            tipologia=tipologia_padrao,
         )
         decisao = determinar_nivel_protecao(resultado_r1)
 
@@ -974,11 +1038,12 @@ def main(argv: list[str] | None = None) -> int:
             H=args.altura,
             h_caixa_dagua=args.h_caixa,
             usa_descidas_naturais=True,
+            tipologia=tipologia_padrao,
         )
 
         # 3. Geração do Memorial Descritivo em Word (.docx)
         dados_gerais = {
-            "identificacao_edificacao": "Residencial Multifamiliar Vertical - 16 pavimentos",
+            "identificacao_edificacao": "Residencial Multifamiliar Vertical — 16 Pavimentos (Plantas local/)",
             "autor_projetista": args.autor,
             "L": args.comprimento,
             "W": args.largura,

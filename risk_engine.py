@@ -27,6 +27,7 @@ ORDEM_NIVEIS_PROTECAO: tuple[str, ...] = ("IV", "III", "II", "I")
 class TipologiaEdificacao(str, Enum):
     """Tipologias construtivas e de ocupação suportadas pelo sistema."""
 
+    EDIFICIO_REAL_LOCAL = "Projeto Real — Edifício 16 Pav. (Plantas local/)"
     EDIFICIO_VERTICAL = "Edifício Vertical (Concreto Armado / Laje Plana)"
     GALPAO_INDUSTRIAL = "Galpão Industrial / Comercial (Estrutura Metálica)"
     RESIDENCIA_UNIFAMILIAR = "Residência Unifamiliar (Alvenaria / Telhado Cerâmico)"
@@ -35,6 +36,34 @@ class TipologiaEdificacao(str, Enum):
 
 # Parâmetros normativos padrão (ABNT NBR 5419-2, Anexo C) e premissas geométricas por tipologia
 PERFIS_TIPOLOGIA: dict[str, dict[str, Any]] = {
+    TipologiaEdificacao.EDIFICIO_REAL_LOCAL.value: {
+        "codigo": "edificio_real_local",
+        "tipo_construcao": (
+            "Edifício Residencial 16 Pavimentos em concreto armado (Subsolo, Térreo, "
+            "Mezzanino, Pav. Tipo e Cobertura em telha fibrocimento/amianto 10% + núcleo elevado)"
+        ),
+        "rf": 1e-2,       # Tabela C.5: Risco de incêndio ordinário
+        "rp": 0.5,        # Tabela C.4: Hidrantes e extintores manuais
+        "lf": 2e-2,       # Tabela C.2: Edificação residencial multifamiliar
+        "hz": 1.0,        # Tabela C.6: Sem perigo especial
+        "rt_piso": 1e-2,  # Tabela C.3: Concreto / cerâmica na área externa/térreo
+        "pta": 1.0,       # Tabela B.1: Sem medidas adicionais de isolação externa
+        "L_padrao": 24.95,
+        "W_padrao": 19.55,
+        "H_padrao": 49.0,
+        "h_caixa_padrao": 3.8,
+        "Ng_padrao": 2.5,
+        "usa_descidas_naturais_padrao": True,
+        "usa_plantas_locais": True,
+        "justificativa_normativa": (
+            "Projeto real extraído das 5 pranchas DWG (local/): torre de 16 pavimentos "
+            "(24,95 × 19,55 m, perímetro real 91,00 m) com cobertura em telha não metálica "
+            "(fibrocimento/amianto 10%), calhas (2%) e núcleo elevado (C. Máquinas, Platô e "
+            "Escada). Exige Gaiola de Faraday dedicada sobre a cobertura + captação no núcleo "
+            "elevado, descidas naturais pelos pilares estruturais reais, anéis a cada 20 m "
+            "(H > 20 m) e malha de aterramento Tipo B integrada às fundações do Subsolo e Grupo Gerador."
+        ),
+    },
     TipologiaEdificacao.EDIFICIO_VERTICAL.value: {
         "codigo": "edificio_vertical",
         "tipo_construcao": "Estrutura de concreto armado com cobertura em laje plana",
@@ -135,6 +164,20 @@ FATORES_CD: dict[str, float] = {
     "cercada_mesma_altura_ou_menores": 0.50,
     "isolada": 1.00,
     "isolada_topo_colina": 2.00,
+}
+
+# Tabela B.1 - Probabilidade Pta (proteção contra choque por tensão de toque/passo)
+FATORES_PTA: dict[str, dict[str, Any]] = {
+    "nenhuma": {"rotulo": "Nenhuma medida adicional (Pta = 1,0)", "valor": 1.0},
+    "aviso": {"rotulo": "Sinalização de alerta visível (Pta = 0,1)", "valor": 0.1},
+    "isolacao_piso": {
+        "rotulo": "Isolação das descidas ou camada isolante no solo ≥ 5 mm (Pta = 0,01)",
+        "valor": 0.01,
+    },
+    "restricao_acesso": {
+        "rotulo": "Restrição física de acesso / equipotencialização completa do solo (Pta = 0,0)",
+        "valor": 0.0,
+    },
 }
 
 # Tabela B.2 - Probabilidade PB de dano físico à estrutura em função do NP do SPDA
